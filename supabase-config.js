@@ -2,7 +2,7 @@
 // Chỉ dùng Project URL + publishable/anon key. TUYỆT ĐỐI không đưa service_role/secret key vào frontend.
 (function () {
   const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
-  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+  const SUPABASE_ANON_KEY = "sb_publishable_4iu3caYmSsiCwnj6ZkrFRw_lwdmFRem";
   const config = Object.assign({}, window.VT_CONFIG || {}, { SUPABASE_URL, SUPABASE_ANON_KEY });
   let validUrl = false;
   try {

@@ -1,0 +1,674 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VTizen Admin (bản thử)</title>
+<meta name="claude:search" content="Trang quản trị VTizen Audio bản thử: đăng nhập admin, thêm sửa xóa truyện và chương audio, nhạc nền, bài đăng, xuất data.json. Giao diện tối vàng.">
+<style>:root{--bg:#090909;--surface:#121212;--surface2:#1b1b1b;--text:#f5f2ea;--muted:#929292;--gold:#d9b66f;--border:#292929;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:.25s}
+body.light{--bg:#f5f1e8;--surface:#fff;--surface2:#eee9df;--text:#242424;--muted:#777;--gold:#96733b;--border:#ddd5c7}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{max-width:1200px;margin:auto;min-height:100vh}
+.header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10}
+.logo{font-size:19px;font-weight:900;letter-spacing:3px;color:var(--text);text-decoration:none}
+.logo span{color:var(--gold)}
+.icon-btn{background:none;border:0;font-size:25px;padding:8px}
+.hero{padding:100px 8% 90px;background:linear-gradient(120deg,var(--bg),var(--surface))}
+.eyebrow{font-size:10px;letter-spacing:4px;color:var(--gold);font-weight:bold}
+.hero h1{font-size:clamp(38px,7vw,76px);line-height:1.12;margin:20px 0}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--muted)}
+.gold-btn{background:var(--gold);color:#17130b;border:0;padding:13px 22px;border-radius:5px;font-weight:bold;margin-top:15px}
+.section{padding:35px 5%}
+.section-head{display:flex;justify-content:space-between;align-items:center}
+.section h2,.page h1{font-size:28px}
+.text-btn,.back-btn{border:0;background:none;color:var(--gold)}
+.story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px;margin-top:20px}
+.empty{grid-column:1/-1;text-align:center;padding:40px 15px;border:1px dashed var(--border);border-radius:8px;color:var(--muted)}
+.story-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;transition:.2s}
+.story-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.cover{aspect-ratio:3/4;background:var(--surface2);display:grid;place-items:center;color:var(--gold);font-size:38px}
+.story-card .card-info{padding:12px}
+.story-card h3{font-size:14px;margin:0 0 8px}
+.story-card p{font-size:12px;color:var(--muted);margin:0}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick-grid button{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;font-size:24px}
+.quick-grid span{display:block;font-size:12px;margin-top:10px}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:10px;letter-spacing:2px}
+.drawer{position:fixed;z-index:30;top:0;left:-310px;width:290px;height:100vh;background:var(--surface);padding:22px;transition:.3s;overflow:auto}
+.drawer.open{left:0}
+.drawer-head{display:flex;justify-content:space-between;margin-bottom:25px}
+.drawer>button:not(.icon-btn){display:block;width:100%;padding:15px;text-align:left;background:none;border:0;border-bottom:1px solid var(--border)}
+.shade{display:none;position:fixed;inset:0;background:#0009;z-index:20}
+.shade.show{display:block}
+.page{padding:35px 5%;min-height:70vh;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.field{display:block;width:100%;padding:14px;margin:15px 0;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);outline:none}
+.field:focus{border-color:var(--gold)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap}
+.filter{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:8px 13px;font-size:12px}
+.filter.active{background:var(--gold);color:#17130b}
+.story-cover-large{background:var(--surface2);padding:45px;text-align:center;border-radius:10px;color:var(--gold);font-size:55px;margin:20px 0}
+.story-description{color:var(--muted);line-height:1.8}
+.audio-section,.comment-section{margin-top:35px;padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.player{background:var(--surface2);padding:20px;border-radius:8px}
+.player-art{width:75px;height:75px;background:var(--bg);color:var(--gold);display:grid;place-items:center;font-size:35px;border-radius:8px;margin-bottom:15px}
+.player-meta span,.setting-card small{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.progress-line{display:flex;align-items:center;gap:10px;margin:20px 0;font-size:11px}
+.progress-line input{flex:1;min-width:0}
+input[type=range]{accent-color:var(--gold)}
+.player-controls{display:flex;justify-content:center;align-items:center;gap:30px}
+.player-controls button{background:none;border:0;font-size:22px}
+.player-controls .play-btn{background:var(--gold);color:#17130b;width:52px;height:52px;border-radius:50%}
+.audio-options{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px}
+.audio-options label{font-size:12px;display:flex;align-items:center;gap:8px}
+.audio-options select{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:6px}
+.auto-next{font-size:12px;display:block;margin-top:15px;color:var(--muted)}
+.chapter-list{display:grid;gap:8px;margin-top:15px}
+.chapter{background:var(--surface2);border:1px solid var(--border);padding:14px;border-radius:6px;text-align:left}
+.chapter.active{border-color:var(--gold);color:var(--gold)}
+.comment{padding:12px 0;border-bottom:1px solid var(--border)}
+.comment p{color:var(--muted);font-size:13px}
+.settings-list{display:grid;gap:10px;margin-top:25px}
+.setting-card{display:flex;align-items:center;gap:15px;width:100%;text-align:left;padding:17px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.setting-card>span{color:var(--gold);font-size:22px;width:30px}
+.setting-card div{flex:1}
+.setting-card b{color:var(--gold)}
+.setting-detail{margin-top:18px;padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.setting-detail label{display:block;margin:18px 0}
+.setting-detail input[type=range]{width:100%}
+.setting-detail select{background:var(--surface2);color:var(--text);padding:10px;border:1px solid var(--border)}
+.setting-detail button{padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:5px}
+.setting-detail button.selected{background:var(--gold);color:#17130b}
+.setting-detail p{color:var(--muted);font-size:13px;line-height:1.6}
+@media(max-width:600px){.hero{padding:75px 6%}.section{padding:25px 5%}.story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:25px 5%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* ===== HIỆU ỨNG LOAD + TÀI KHOẢN (dán cuối CSS) ===== */
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:22px;transition:opacity .5s,visibility .5s}
+#splash.hide{opacity:0;visibility:hidden}
+.splash-logo{font-size:26px;font-weight:900;letter-spacing:6px;animation:pulse 1.4s ease-in-out infinite}
+.splash-logo span{color:var(--gold)}
+.splash-bar{width:160px;height:2px;background:var(--border);overflow:hidden;border-radius:2px}
+.splash-bar i{display:block;width:40%;height:100%;background:var(--gold);animation:slide 1s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes pulse{50%{opacity:.5}}
+
+#topbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);z-index:99;opacity:0;pointer-events:none;box-shadow:0 0 8px var(--gold)}
+
+.sk{background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:8px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.sk-line{height:10px;width:30%;margin-bottom:14px}
+.sk-title{height:30px;width:55%;margin-bottom:22px}
+.sk-card{aspect-ratio:3/4}
+.sk-cover{height:190px;margin:20px 0}
+.sk-block{height:90px;margin-top:16px}
+
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.story-card{animation:cardIn .4s both}
+.story-card:nth-child(2){animation-delay:.05s}.story-card:nth-child(3){animation-delay:.1s}
+.story-card:nth-child(4){animation-delay:.15s}.story-card:nth-child(5){animation-delay:.2s}
+.story-card:nth-child(n+6){animation-delay:.25s}
+
+.btn-load,.play-btn{position:relative}
+.btn-load.loading,.play-btn.loading{color:transparent!important;pointer-events:none}
+.btn-load.loading::after,.play-btn.loading::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border:2px solid #17130b44;border-top-color:#17130b;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--gold);color:#17130b;padding:11px 18px;border-radius:30px;font-size:13px;font-weight:bold;opacity:0;pointer-events:none;transition:.3s;z-index:101;max-width:90%}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+.user-chip{display:flex!important;align-items:center;gap:12px;margin-bottom:8px}
+.user-chip div{min-width:0}
+.user-chip strong{display:block;font-size:14px}
+.user-chip small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--gold);color:#17130b;display:grid;place-items:center;font-weight:900;flex:none}
+.avatar.big{width:68px;height:68px;font-size:26px}
+.auth{max-width:460px;margin:auto}
+.auth-tabs{display:flex;gap:8px;margin-top:18px}
+.auth-error{color:#e5736b;font-size:13px;min-height:18px;margin:0}
+.profile-card{display:flex;gap:18px;align-items:center;margin:22px 0;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.profile-card h2{margin:0 0 4px;font-size:20px}
+.profile-card p,.profile-card small{display:block;color:var(--muted);margin:0;font-size:13px}
+.acc-box{margin-top:16px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.acc-box h3{margin:0 0 4px}
+.danger-btn{background:none;border:1px solid #e5736b;color:#e5736b;padding:13px 22px;border-radius:5px;font-weight:bold;margin:15px 0 0 8px}
+.danger-btn.armed{background:#e5736b;color:#fff}
+.comment small{color:var(--muted);font-size:11px}
+
+/* ===== NHẠC NỀN ===== */
+#bgBtn{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--gold);font-size:20px;z-index:15;box-shadow:0 4px 14px #0006}
+#bgBtn.playing{background:var(--gold);color:#17130b;animation:bgPulse 1.8s ease-in-out infinite}
+@keyframes bgPulse{50%{box-shadow:0 0 0 9px #d9b66f33}}
+#bgPanel{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;z-index:16;opacity:0;visibility:hidden;transform:translateY(10px);transition:.25s}
+#bgPanel.open{opacity:1;visibility:visible;transform:none}
+.bg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bg-now b{display:block}
+.bg-now small{color:var(--muted)}
+.bg-ctrl{display:flex;justify-content:center;align-items:center;gap:26px;margin:14px 0}
+.bg-ctrl button{background:none;border:0;font-size:20px}
+.bg-ctrl .play-btn{background:var(--gold);color:#17130b;width:48px;height:48px;border-radius:50%}
+.bg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;margin:10px 0}
+.bg-row input{flex:1;min-width:0}
+.bg-row select{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:6px}
+.bg-list{display:grid;gap:6px;margin-top:10px}
+.bg-list .chapter{padding:10px;font-size:13px}
+
+/* ===== BÀI ĐĂNG / XEM TRƯỚC ===== */
+.post-list{display:grid;gap:12px;margin-top:16px}
+.post{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.post h3{margin:0 0 6px;font-size:16px}
+.post small{color:var(--muted)}
+.post p{color:var(--muted);line-height:1.7;white-space:pre-line;margin:8px 0 0;font-size:14px}
+.preview-bar{background:var(--gold);color:#17130b;text-align:center;font-size:12px;font-weight:bold;padding:6px}
+.ad-head{display:flex;align-items:center;gap:12px;padding:14px 5%;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10}
+.ad-head strong{letter-spacing:3px;flex:1;font-size:15px}
+.ad-head strong span{color:var(--gold)}
+.chip{font-size:11px;padding:5px 10px;border-radius:20px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.chip.warn{border-color:var(--gold);color:var(--gold)}
+.ad-tabs{display:flex;gap:8px;padding:14px 5%;overflow-x:auto}
+.ad-tabs .filter{white-space:nowrap}
+.ad-main{padding:6px 5% 90px;max-width:900px;margin:auto}
+.ad-main label{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.ad-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0;flex-wrap:wrap}
+.ad-bar h2{margin:0;font-size:22px}
+.ad-bar .gold-btn{margin:0}
+.ad-row,.ad-item,.ad-ch,.ad-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.ad-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ad-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.ad-item{display:grid;gap:8px}
+.ad-item .field,.ad-ch .field{margin:0}
+.ad-ch{display:grid;grid-template-columns:24px 1fr 1fr auto;gap:8px;align-items:center}
+.ad-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ad-act small{color:var(--muted);margin-right:auto}
+.ad-act button{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:8px 11px;font-size:13px}
+.ad-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ad-stats div{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.ad-stats b{display:block;font-size:26px;color:var(--gold)}
+.ad-stats span{font-size:12px;color:var(--muted)}
+.ad-warn{color:#e5a94b;font-size:13px}
+.ad-note,.hint{color:var(--muted);font-size:13px;line-height:1.6}
+.ad-box{margin-top:16px}
+.ad-box h3{margin:0 0 10px}
+.ad-guide{color:var(--muted);line-height:1.8;font-size:14px;padding-left:20px}
+.ad-guide b,.ad-guide code,.ad-note code{color:var(--text)}
+.ad-link{display:inline-block;text-decoration:none;margin-top:8px}
+.ad-upload{border:1px dashed var(--gold);border-radius:9px;padding:14px;background:var(--surface);margin:12px 0}
+.ad-upload strong{display:block;margin-bottom:6px}
+.ad-upload input{display:block;width:100%;margin-top:10px}
+.ad-status{font-size:11px;border:1px solid var(--border);border-radius:20px;padding:4px 8px;color:var(--muted)}
+.ad-status.published{color:#79c99a;border-color:#367a52}
+.ad-status.draft{color:#e5a94b;border-color:#9a7136}
+.ad-row .ad-act{justify-content:flex-end}
+.login{max-width:380px;margin:12vh auto;padding:0 5%}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+@media(max-width:600px){.ad-ch{grid-template-columns:24px 1fr}.ad-ch .ad-act,.ad-ch input:nth-of-type(2){grid-column:1/-1}.ad-stats{grid-template-columns:repeat(2,1fr)}}
+</style><script>if(!/standalone/.test(location.search)&&!window.VT_ADMIN_EMBED)location.replace("./index.html?admin=1");</script><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/lib.es5/browser/index.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script></head><body><div id="root"></div><div id="toast"></div><script>window.VT_CONFIG=Object.assign({PREVIEW_URL:""},window.VT_CONFIG||{});const __T="data:audio/wav;base64,UklGRuRdAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YcBdAACAgICAgICBgYGBgYGBgYCAf35+fXx7e3t7e3t8fX5/gIGDhIWGh4eIh4eGhIOBf317eXh2dXV0dXV3eHp9f4KEh4mLjI2Ojo2LiYeEgX56d3RycG9ubm9xc3Z5fYGEiIyPkZOUlJOSj4yIhIB7d3JvbGpoaGhqbXB0eX6DiI2RlZiampqYlpKOiYN9d3JtaWVjYmJjZmpudHqAh42SmJyeoKCfnZmUjoiBenNsZ2JeXFxcX2JnbXR8g4uSmZ6ipaampKCblY6GfnVtZmBbWFZWV1tgZm52f4iQmKClqaysq6ijnZWMg3lwZ19ZVFFPUFNYXmZveYONl5+nrbCysrCrpZ2Uin90amBYUU1KSkxQVl5ncn2Ik56nrrS3uLezrqackYZ6bmNZUEpGRERITVVeaXWCjpqlr7a7vr67tq+lmo6BdGdbUUhCPz5ARExVYG16iJWhrLW8wMLBvbatopaJe25hVkxFQD0+QUdPWmVygI2aprC4vsHBv7qyqZ2Qg3ZoXFJJQz8+P0RKVF9reIaTn6q0u7/BwL23rqSYi31wY1hORkE+PkFGTlhkcH6LmKSut73Awb+6s6qfkoV4a19US0RAPj9DSlJdaXaDkJ2osrm+wMC9t6+lmo2AcmZaUEhCPz9BRk1XYm58iZairLW7v8C/u7SroJSHem1hVk1GQT9AQ0lRXGd0gY6bprC4vcDAvbiwp5uPgnVoXFJKREA/QUZNVmBteYeToKqzur7Av7u1rKKWiXxvY1hOR0JAQENIUFplcn+MmaSutry/v724saidkYR3al5US0VBQEFFTFRfa3eEkZ2osbi9v767ta2jmIt+cWVaUElDQUBDSE9ZZHB9ipairLS6vr+9ubKpnpOGeWxgVk1GQkFBRUtTXWl1go+bpq+3vL6+u7aupZmNgHRnXFJKRUFBQ0hPWGJue4iUoKqyub2+vbmzqqCUiHtuY1hPSENBQkVLUlxnc4CNmaSutbq9vbu2r6abj4N2aV5UTEZCQUNHTlZhbHmGkp6osbe8vby5s6uhlop9cWVaUUlFQkJFSlFbZnJ+i5eirLS5vL27t7CnnZGFeGxgVk5HQ0JDR01VX2t3g5Ccpq+2ur28ubSso5iMf3NnXFNLRkNDRUpRWmRwfImVoKqyuLu8u7exqJ6ThnpuYlhPSUVDREdNVF5pdYGOmaSttLm8vLm0raSZjoF1aV5UTUdEQ0VJUFhjbnqHk56osLa6vLu3samflIh8cGRaUUpGRERHTFNdZ3N/jJeiq7O4u7u5ta6lm4+Dd2tgVk5IRURFSU9XYWx4hJGcpq61ubu6t7KqoZaKfnJmXFNMR0RER0xTW2ZxfYqVoKqxt7q7ubWvppyRhXltYlhQSkZERUlOVmBrdoKOmqSts7i6ureyq6KYjIB0aF5VTUhFRUdLUlpkcHuHk56osLW5urm1r6eek4d7b2RaUktHRUZJTlVfaXWAjJiiq7K3ubq3s6yjmY6CdmtgV09JRkVHS1FZY256hZGcpq60uLq5tbCon5SJfXFmXFNNSEZGSU5UXWhzf4qWoKmwtrm5t7OtpJqQhHhtYlhRS0dGR0tQWGJseISPmqSss7e5uLWwqaCWi39zaF5VTklHRklNVFxmcX2IlJ6nr7S4ubezraWckYZ6b2RaUkxIR0dLUFdga3aCjZiiqrG2uLi1saqhl4yBdWpgV1BLSEdJTVNbZW97hpKcpq2zt7i3s66mnZOIfHFmXFROSUdISk9WX2l0gIuWoKmwtbe3tbGropmOg3dsYllRTElISU1SWmNueYSQmqSssra3t7Sup56UiX5zaF5WT0pISEtPVl5oc36JlJ6nrrO2t7Wxq6OakIR5bmRbU01KSElMUllibHeDjpiiqrC0tra0r6iglouAdGpgV1FMSUlLT1VdZnF8h5Kcpa2ytba1sqykm5GGe3BmXFVPS0lJTFFYYWt2gYyWoKivs7a2tK+poZeNgnZsYllSTUpJS09UXGVveoWQmqOrsbS2tbKspZ2TiH1yZ15WUExKSkxRWGBpdH+KlZ6nrbK1tbOvqaKYjoN4bmRbVE5LSktOVFtkbnmEjpmiqa+ztbSyraaelIp/dGlgWFFNSkpMUVdfaHJ9iJOcpayxtLWzsKqjmpCFem9lXVVQTEpLTlNaY2x3goyXoKiusrS0sq2nn5WLgHZrYllTTktLTVBWXmdxe4aRm6OqsLO0s7Cro5uRh3xxZ15XUU1LTE5TWWJrdYCLlZ6mrLGztLKuqKCXjYJ3bWRbVE9MS01QVl1mb3qEj5mhqa6ys7Owq6Sck4h+c2lgWFJOTExOU1lhanR+iZOcpKuwsrOxrqihmI6EeW9lXVZRTUxNUFVcZG54g42XoKetsbOysKulnZSKf3VrYlpUT01NTlJYYGhyfYeRm6Oqr7Kysa6popmQhXtxZ19XUk5NTVBVW2Ntd4GLlZ6mrLCysrCspp6Vi4F3bWRcVVBOTU9SWF9ncXuFj5mhqK2xsrGuqaKakYd9c2lgWVNPTU5QVFtia3V/iZOcpKqvsbGwrKaflo2DeG9lXVdST05PUldeZm95hI6Xn6essLGxrqmjm5KJfnRrYlpVUE5OUFRaYWp0foiRm6KprbCxr6ynoJiOhHpwZ19YU1BOT1JXXWVueIKMlZ6lq6+wsK6qpJyUioB2bGRcVlJPT1BUWWBpcnyGkJmhp6yvsK+sp6GZkIZ8cmlhWlRRT09SVlxkbXaAipOco6mtsLCuqqSdlYuCeG5lXldTUE9RVFlgaHF6hI6Xn6arrrCvrKihmpGHfnRrYltVUlBQUlZcY2x1f4iSmqKorK+vrqqlnpaNg3lwZ19ZVFFQUVRZX2dveYOMlZ2kqq2vrqyoopuSiX91bGRdV1NRUFJWW2Jqc32HkJmgp6uur62qpZ+XjoV7cmlhWlVSUVFUWF5mbneBi5Sco6isrq6sqKOck4qBd25lXlhUUVFSVlthaXJ8hY6Xn6Wqra6tqqagmI+GfXNqYlxWU1FSVFheZW12gImSmqGnq62urKijnJSMgnlwZ2BaVVJSU1ZaYWhxeoONlZ2kqaytraqmoJmRiH51bGRdWFRSUlRYXWRsdX6HkJmgpqqsrayopJ2VjYR6cWlhW1ZTUlNWWmBncHmCi5ScoqerrayqpqGakomAd25mX1lVU1NUWF1ja3N9ho+XnqSprKyrqKSelo6FfHNqY1xXVFNTVlpfZm53gImSmqGmqqysqqahm5OKgXhvZ2BaVlRTVFdcYmpye4SNlZ2jqKusq6iknpePhn10bGReWVVUVFZaX2Ztdn+IkZifpamrq6qnopuUjIN6cWliXFdVVFVXXGJpcXqDi5Sboqaqq6uopJ+YkIh/dm5mX1pWVFRWWV5lbHV9ho+XnqOoqquqp6KclY2Ee3NqY11ZVlRVV1xhaHB4gYqSmqClqaqqqKWgmZGJgHhvZ2FbV1VVVlleZGtzfIWNlZyipqmqqaeinZaOhX10bGVfWldVVVhbYWdvd4CIkZifpKipqqiloJqSioJ5cWliXVlWVVZZXmNqcnuDjJSboaWoqamno52Xj4d+dm5mYFtYVlZYW2BmbnZ+h4+XnaOmqamopaCak4uDe3JrZF5aV1ZXWV1janF5goqSmZ+kp6mopqOel5CIgHdvaGFcWVdWWFtgZm11fYWOlZyhpaipqKWhm5SNhHx0bGVfW1hXV1ldYmlweIGJkZieo6aoqKajnpiRiYF5cWljXlpYV1hbX2VsdHyEjJSaoKSnqKeloZyVjoZ9dW5nYVxZV1hZXWJob3d/h4+WnaKlp6emo5+ZkoqCenJrZF9bWFhYW19la3N6g4uSmZ+jpqenpaGclo+Hf3dvaGJdWlhYWl1hZ252foaOlZugpKanpqOfmZOLg3tzbGZgXFlYWVtfZGpxeYGJkZidoqWmpqWhnJeQiIB4cGljXltZWVpdYWdtdX2FjJSan6OlpqWjn5qUjIV9dW5nYV1aWVlbX2RqcXiAiI+WnKGkpqakoZ2XkImBeXJrZWBcWllaXWFmbXR7g4uSmZ6ipaalo5+alI2GfnZvaGNeW1paW19jaXB3f4aOlZufo6WlpKGdmJGKg3tzbGZhXVtaW11hZmxzeoKKkZedoaSlpaOfm5WOh394cGpkX1xaWlxfY2hvdn2FjJOZnqKkpaShnZiSi4R8dW5nYl5cW1tdYGVrcnmBiI+Wm6CjpKSjoJuWj4iBeXJrZWFdW1tcX2NobnV8hIuSmJ2ho6SjoZ6Zk4yFfXZvaWNfXVtbXWBlanF4f4eOlJqeoqOkoqCblpCJgnpzbGdiXlxbXF9iZ210e4OKkZecoKKjo6GemZONhn93cGplYF5cXF1gZWpwd36GjZOZnaGjo6KgnJeRioN8dG5oY19dXF1fYmdtc3qBiI+Vm5+ho6KhnpmUjoeAeXJrZmJeXVxeYGRpb3Z9hIuSl5ygoqKin5yXkYuEfXZvaWRgXl1dX2JmbHJ5gIeOlJmdoKKioZ6alY+IgXpzbWdjYF5dXmBkaW91fIOKkJabn6GioZ+cmJKMhX53cGtlYl9eXl9iZmtxeH+GjZOYnJ+hoaCempWPiYJ7dG5pZGFeXl5hZGhudHuCiY+Vmp2goaGfnJiTjYZ/eHJsZ2NgXl5fYmZrcXd+hYuRl5ueoKGgnpqWkIqDfHZvamViX15fYWRobXN6gYeOlJmcn6Cgn5yYk42HgHpzbWhkYV9fYGJmanB2fYSKkJaanZ+goJ6alpGLhH13cWtmY2BfX2FkaG1zeYCGjZKXm56goJ+cmJSOiIF7dG5pZWJgX2BiZmpvdXyCiY+UmZyfoJ+dmpaRi4V/eHJsZ2RhYGBhZGhscnh/hYuRlpqdn5+enJmUj4mCfHZwamZjYWBhYmVqb3V7gYiOk5ibnp+fnZqXkoyGgHlzbmllYmFgYWRnbHF3foSKkJWZnJ6fnpyZlI+Jg313cWxnZGJhYWNlaW50eoCGjJKXmp2enp2al5KNh4F6dG9qZmNhYWJkZ2xxdn2DiY+UmJudnp2cmZWQioR+eHJtaGViYWFjZWluc3l/hYuRlZmcnZ6dmpeTjYiCe3Vwa2dkYmJiZGdrcHZ8goiNk5eanJ2dm5mVkIuFf3lzbmlmY2JiY2ZpbXN4foSKkJSYm52dnJqXk46Ig3x3cWxoZWNiY2Rna3B1e4GHjJGWmZudnJuZlZGMhoB6dG9rZ2RjY2RmaW1yd32DiY6Tl5qcnJyal5OOiYN+eHJtaWZkY2NlZ2tvdHqAhouQlZianJybmZWRjIeBe3VwbGhlZGNkZmltcXd8goiNkpaZm5ybmpeTj4qEfnlzbmpnZWRkgH9/f3+AgICBgYKCgoKCgYB/f359fHt7e3t8fX5/gYOEhYaHh4aFhIKAfnx6eHZ2dnZ3eXx+gYSHiYuMjIuKh4WBfnp3dHJxcXFzdnl9gYWJjI+QkZCOi4iDf3p1cW5sbGxucXZ6gIWKj5OVlpWTkIuGgHp0b2toZ2dpbXJ4foWLkZaZm5qYlY+Jgnt0bWhkYmJkaG10fISLk5idn5+empSNhXx0bGVhXl1fY2hweYKLk5ugo6Sjn5mRiH51a2RdWlhZXWNrdX+Kk5yjp6mopZ6WjIF2bGJbVlNUWF5mcXyIk52lq66uqqSbkYV5bWJZU09PUlhhbHiFkp2nrrKzsKqhlol8bmJYUEtKTFJbZnSCkJ2osLa3tbCnm45/cWNXTkhFR0xVYW9+jZyosrm8u7atoZOEdGRXTERBQUZPW2l5ipqotLzAwLyzqJmId2dYS0M+PUFKVWR0hZalsrvBwr63q52NfGtcT0U/PUBHUmBwgZKhr7m/wr+5r6GSgXBgUkdAPj9FT1xrfI2dq7a+wcC7sqWWhXRkVkpCPj9DTFhnd4iZp7O8wMG8tKiainloWk1EPz5CSlVjc4SUo7C6v8G+t6yejn5tXlBGQD5BR1Jfb3+Qn623vsG/ua+ik4JxYlRJQj9ARU9banuLm6m1vMC/u7Kml4d2ZlhMRD8/RExYZnaHl6ayur/AvLSpm4t6altPRkA/QkpUYnKCk6KuuL7Avbesn49/b19SSEI/QUdRXm1+jp6rtr2/vrivo5SEc2NWS0NAQUZOW2l5ipqos7u/v7qyppiIeGhZTkVBQERMV2V1hZWksLm+v7y0qZyMfGxdUUdCQENKVGFxgZGgrbe9v722rKCRgHBhVEpDQEJIUV5sfI2cqbS7vr24r6OVhXVlV0xFQUFGTlpoeIiYprG5vr66sqeZiXlpW09HQkFFTFdkdISUoq63vb67tKqdjn1uX1JJQ0FDSlRhb3+Pnqu1u768tq2gkoJyY1ZLREFDSFFda3uLmqiyur29uK+kloZ2Z1lORkJCRk5aZ3eHlqSwuLy9ubKnmop7a11RSENCRUxWY3KCkqCttru9urSqnY9/b2FUSkRCREpTYG5+jpyps7q9u7atoZODc2RXTUZDQ0hRXGp6iZmmsbi8vLiwpJeHeGlbUEhDQ0dOWWZ1hZSirra7vLmyp5qMfG1fU0pEQ0ZMVmNxgZCfq7S6vLq0qp6QgHFiVkxGQ0VKU19tfYybqLK5vLu2raKUhHVmWU9HRERJUVxpeIiXpK+3u7u3sKWXiXlqXVFJRURHTllmdISToay1uru4sqibjX1uYFRLRkRGTFZicICPnamzubu5tKufkYJyZFdOR0RFS1NfbHuLmaawt7q6ta2ilYZ2aFtQSUVFSVFbaXeGlaOttbq6t6+lmIp7bF5TS0ZFSE5YZXOCkZ+rs7m6uLKonI5/cGJWTUdFR01WYW9+jZuosbe6ubOrn5KDdGZZT0hFRktTXmt6iZekr7a5ubWtopWHeGlcUkpGRklRW2h2hZShrLS4ubavpZmLfG1gVUxHRkhPWGRygZCdqbK3ubexqJ2PgHFkWE5IRkhNVWFufYyaprC2ubizq6CThHVnW1FKR0dLU15reYiWo620uLi0raOWiHlrXlNMR0dKUVtndYSSn6qyt7i2r6aajH1vYlZOSEdJT1hkcYCOnKewtri2saidkIFzZVlQSkdITVVgbXyKmKSutbi3s6ugk4V3aVxSS0hITFNdaniGlKGrs7e3tK2jl4l7bWBVTUlISlFaZnSCkZ6psba3ta+mmo1/cGNYT0pISk9YY3B+jZqmr7W3trGpnpGDdGdbUUtISU1VYG16iZajrLO3trKroZSGeGpeVE1JSUxTXWl3hZOfqrG2trOtpJiKfG5hV09KSUtRWmZzgY+cp6+1trSvppuOgHJlWVFLSUpPWGJvfYuYpK2ztrWwqZ6ShHZoXFNMSUpOVV9seYeVoauytbWyq6GViHpsYFVOSkpNU11odoSRnqiwtbWzraSYi31wY1hQS0pMUVplcoCOmqWus7W0r6acj4FzZltSTEpLUFdibnyKl6KssrW0sKmfkoV3al5UTkpLTlVfa3iGk5+psLS1sauhlol7bWFXUEtKTVNcaHWCkJynr7O1sq2kmYx/cWRaUUxLTFJaZXF/jJmkrLK0s66mnJCCdWhdVE5LTFBXYm57iJWhqrG0s7Cpn5OGeGtgVk9MS09VX2p3hZKeqK+ztLGropaKfG9jWVFMS05TXGd0gY6bpa2ytLKspJmNgHJmW1NOTE1SWmRwfYuXoquxs7KuppyQg3ZpXlVPTE1QV2FteoeUn6mvs7OvqZ+Uh3ptYVhRTUxPVV5qdoOQnKausrOwqqKXin1wZFpSTkxOVFxnc4CNmaSssbOxrKSajoF0aF1UT01OUlpkb3yJlqGpr7KxraadkYR3a2BXUE1NUVhhbHmGkp6nrrGyr6iflIh7bmNZUk5NUFZeaXWCj5ulrLGysKqil4t+cmZcVE9NT1RcZnJ/jJiiqq+xsKykmo+CdWleVlBOT1NaY297iJSfqK6xsa2mnZKFeWxhWFJOTlFYYWx4hZGcpqywsa6ooJWJfHBkW1NPTlBWXml0gY6Zo6uvsa+qopiMgHNnXVVQTlBUXGZxfoqWoamusK+rpJuPg3ZqYFdST09TWmNueoeTnqetsLCtpp2ThnpuY1pTUE9SWGBrd4OQm6Srr7CtqKCWin1xZlxVUE9RVl5odICMmKKprrCuqqKYjYF0aV9XUk9RVVxlcH2JlZ+nra+vq6SbkIR4bGFZU1BQVFpjbXmGkpylq6+vrKaek4d7b2RbVFFQU1hganaCjpmjqq6vraiglot+cmdeVlJQUldeaHN/i5agqK2vramimY6CdmpgWFNRUVVcZXB8iJOepquurqqkm5GFeW1jWlRRUVRaYm14hJCbpKqurqumnpSIfHBmXVZSUVNYYGp1gY2YoaitrqynoJaLf3RpX1hTUVNXXmdyfoqVn6arrq2popmOg3dsYlpUUlJWXGVve4eSnKSqra2qpJyRhnpvZFxWUlJVWmJsd4OPmaKprK2rpp6UiX1yZ15XU1JUWWBpdICMlqCnq62rp6CXjIF1amBZVFJTV15ncX2JlJ2lqq2sqKKZj4R4bWNbVVNTVlxkb3qFkZujqaysqaSckod7cGZdV1NTVVpibHeCjpihp6usqqWelYp+c2hfWVRTVVlgaXR/ipWepaqsq6egl42CdmtiWlVTVFheZ3F8h5KcpKmrq6iimpCFeW5kXFdUVFdcZG55hI+Zoaerq6mjnJKIfHFnX1hVVFZbYmt2gYyXn6aqq6mlnpWLf3RqYVpWVFVZYGlzfomUnaSpq6qmoJeNgndtY1xXVFVYXmZwe4aRmqKoqqqnopqQhXpwZl5YVVVXXWRueIOOmKCmqqqoo5yTiH1yaGBaVlVXW2JrdYCLlZ6kqaqppZ6Vi4B1a2JbV1VWWmBocn2IkpujqKqppqCYjoN4bmVdWFZWWV5mcHqFkJmhpqmpp6GakYZ7cWdfWVZWWF1kbXeCjZafpaipp6Ock4l+dGphW1dWV1tia3V/ipSco6epqKSeloyBd21kXVhWV1pgaHJ8h5GaoaapqKWgmI+Eem9mX1lXV1lfZm95hI6Yn6WoqKahmpGHfHJpYVtXV1ldZG13gYyVnaOnqKeinJSKf3VrY1xYV1hcYmp0fomTm6KmqKeknpaMgnhuZV5ZV1hbYGhxe4aQmaClqKeln5iPhXtwZ2BbWFhaX2ZveYONlp6kp6eloZqRiH1zamJcWVhZXmRsdoCKlJyipqemopyUioB2bGReWlhZXGJqc32IkZqgpaemo56WjYN5b2ZfW1hZW2FocXuFj5efpKanpJ+Yj4Z8cmlhXFlYW19mbniCjJWdoqanpaCakoh+dGtjXVpZWl5kbHV/iZOboaWmpaKclIuBd25mX1tZWl1ianN9h5CYn6SmpqOdlo2EenBoYVxZWVxhaHB6hI2WnaKlpqOfmJCGfXNqY11aWVtgZm53gYuUm6GlpqSgmpKJf3ZsZV9bWlteZGx1foiRmZ+kpaShnJSLgnhvZ2BcWlpdY2pyfIaPl56ipaWinZaOhHtxaWJdW1pdYWhweYOMlZyhpKWjnpiQh310a2RfW1pcYGZud4CKkpqgo6WjoJqSiYB3bmZgXFtcX2RsdH6HkJieoqSkoZuUjIN5cGhiXVtbXmNqcnuFjpacoaSkoZ2WjoV8c2pjXlxbXWJocHmCi5SboKOkop6YkIh+dW1lYFxbXWBmbnZ/iZGZnqKjop+akoqBeG9nYV1cXF9lbHR9ho+XnaGjo6CblIyDenFpY15cXF9janJ6hIyVm6Cjo6Gclo+GfXRsZWBdXF5iaG94gYqSmZ+io6GemJGIf3ZuZ2FeXF5hZm12f4iQl52hoqKfmZOKgnlwaWNfXV1gZWtzfIWOlZygoqKfm5SNhHtya2RgXV1fZGpxeoOLk5qfoaKgnJaPhn51bWZhXl1fYmhvd4CJkZidoaKhnZiRiYB3b2hiX11eYWdtdX6Hj5acoKGhnpmTi4J6cWpkYF5eYWVrc3yEjZSan6Ghn5qUjYV8dGxmYV5eYGRqcXmCipKZnaChn5yWj4d+dm5nYl9eX2Nob3eAiJCXnJ+hoJ2YkYmBeHBpZGBeX2JnbXV9ho6Vm56goJ2Zk4uDenJrZWFfX2Fla3N7g4yTmZ2goJ6alI2FfXVtZ2JgX2FkanF5gYmRl5yfoJ+blo+Hf3dvaWRgX2BjaG93f4ePlpueoJ+cl5GKgXlxamVhYGBjZ210fYWNlJmdn5+dmZOMhHtzbGZiYGBiZmxyeoOLkpicn5+dmpSNhn52bmhjYWBhZWpxeICIkJabnp+em5aPiIB4cGplYWBhZGlvdn6GjpSanZ+em5eRioJ6cmxmYmFhY2dtdHyEjJKYnJ6enJiTjIR8dG1oY2FhY2ZscnqCiZGXm56enZmUjoZ+d29pZWJhYmVqcHiAh4+Vmp2enZqVj4iAeXFrZmNhYmVpb3Z9hY2TmJyenZuXkYqDe3NtZ2RiYmRobXR7g4uRl5udnZuYk4yFfXVvaWViYmNnbHJ5gYmPlZqcnZyZlI6Hf3hwamZjYmNmanB3f4aOlJicnZyalY+JgXpybGdkYmNlaW92fYSMkpebnJyalpGKg3x0bmllY2NlaG10e4KKkJaanJybl5KMhX52cGpmY2NkZ2xyeYCIjpSZm5ybmJSOh4B4cmxnZGNkZmtwd36GjJOXmpybmZWPiYJ6c21oZWNkZmpvdXyEi5GWmZubmZaRi4R8dYCAgICAgYGBgYCAf359fXx8fH1+f4CCg4SFhYWEgoF/fXt5eHh4eXt9gIOFh4mJiYiFg4B8eXd1dHR1eHt/g4aKjI2NjImGgX14dXJwcHF0eHyBh4uPkZGQjomEf3lzb2xrbG9zeX+GjJGUlpWSjoiBenNuamdoam91fISLkpeZmpeTjYV9dG1oZGNlaXB4gYqSmJyenZiSioB2bmZhX2BkanN9h5GZn6KhnpiPhXpvZl9cW15kbXiDj5igpaaknpWKfnJnX1lXWV5ncn6Ll6Cnqqmkm5CDdmlfV1NUWGBreYeUoKitrqqil4p7bWBWUU9SWWRygZCeqK+ysKmekYFxY1dPS0xTXWt6i5qnsbW1sKaYiHdnWU5IR0xVY3OFlqWxuLq2rqCQfmxcT0ZDRk5aa32Qoa+5vry1qZmGcmBRRkBARlJidYmcrbnAwbyxoY56ZlVHPz1BS1ptgZWntb7Cv7aoloJuXExCPT9HVGV4jaCwu8HBuq6ei3ZjUkY/PkNOXnCEmKq3v8G9tKWTf2tZS0E+QElXaHyQo7K8wb+4q5qHc2BQRT8/RVFhdIibrLjAwbyxoo97Z1ZJQT5CTFpsgJSmtL3Bvraol4NvXU5DP0BHVGV4jJ6uusDAuq6ei3dkVEdAP0ROXXCEl6i2vsC9s6WTgGxaTEI/QUpXaHuPobG7wL+3q5uIdGFRRkBARlFhc4eaq7e+wLuxoo98aVdKQj9DTFpsf5OksrzAvbWol4RwXk9FQEFIVGR3i52tuL+/ua6ejHhlVUlBQERPXW+Dlqe0vb+8s6WUgG1bTURAQkpXaHuOoK+6v763q5uIdWJTR0FBRlFhc4aZqba9v7qwopB9allLQ0BETFprfpGjsbu/vLWol4VxX1FGQUJIVGR2ipyst72+uK6ejHlnVkpDQUVPXW+Claazu767sqWUgW5dT0VBQ0pXZ3qNn664vr22q5uJdmRUSEJCR1JgcoWYqLS8vrmwopB+a1pNREFETVprfpCisLm9vLSomIVyYVJHQkNJVGR2iZuqtry9uK2fjXpoWEtEQkZPXW6BlKSyur26sqWUgm9eUEZCREtXZ3mMnq23vLy2q5uJd2VVSkNDSFJgcoSXp7O7vbmwopF+bFtORkJFTVpqfY+grri8u7SomIZzYlNJQ0RJVGR1iJqptbu8t62fjXtpWU1FQ0dQXW6Ak6Owuby5sqWVg3BfUUhDRUxXZ3mLnau2u7u1qpyKeGZXS0VESFJgcYSWprK5vLivopF/bV1PR0RGTlpqfI6frbe7urOomId0Y1RKRERKVWN1h5mos7q7tq2fjnxqWk5GREdQXW1/kqKvuLu5saWVg3FgUklERkxXZ3iKm6q0urq1qpyLeGdYTEZFSVJgcYOVpLG4urevopKAbl5RSEVHTlpqe42erLW6ubOnmYd1ZFZLRkVLVWN0hpensrm6tqyfjn1rW09HRUhQXW1/kaGutrq4saWVhHJiVEpGRk1YZneJmqmzubm0qpyLeWhZTkdGSlNgcIKTo6+3ubauopKBb19SSUZIT1pqe4ydq7S5uLKnmYh2ZVdMR0ZLVWN0hZalsbe5tayfj31sXVBJRklRXW1+j5+stbm3sKWWhXNjVUtHR01YZneImaeyuLizqpyMemlaT0hHSlNgcIGSoq62uLauopKBcGBTS0dIT1tpeoycqbO4t7GnmYh3ZlhOSEdMVmNzhJWkr7a4tKyfj35tXlJKR0pRXWx9j56rtLi2sKSWhXRkVk1ISE5YZnaImKaxtrezqZyMe2pcUElIS1RgcIGRoa20t7WtopOCcWFVTEhJUFtpeoubqLK3trGnmYl4aFpPSUhNVmNzhJSjrrW3s6ufkH9uX1NLSEtSXWx9jp2qs7a1r6SWhnVlWE5JSU5YZnaHl6WvtbayqZyMfGtdUktJTFRgb4CQn6uztrStopODcmNWTUlKUFtpeYqZp7C1tbCnmYl5aVtQSklNVmNyg5OirbS2s6ufkIBvYFRMSUtSXmx8jZypsbW0rqSWhnZmWU9KSk9ZZnWGlqSutLWxqZyNfGxeU0xKTVRgb3+PnqqytbOsoZODc2RXTkpLUVtpeImYpq+0tLCmmYp5alxSTEpOV2NygpKgrLO1sqqfkIBwYVZOSkxTXmx8jJunsLSzrqSWh3dnWlBLS1BZZnWFlaKts7SwqJyNfW1fVE1LTVVgb3+PnamxtLKsoZOEdGVYUEtMUltpeIiXpK6zs6+mmYp6a11TTUtPV2NygZGfqrG0saqfkYFxYldPTE1TXmt7i5qmr7OzraSWh3doW1JNTFBZZnWElKGssrOwqJyOfm5gVU5MTlVgbn6OnKiws7GroZSEdWZaUUxNUlxod4eWo62ysq6mmYt7bF5UTkxQV2NxgZCeqbCzsKmfkYFyZFhQTU5UXmt6ipmlrrKyraOXiHhpXFNOTVFaZnSEk6CqsLKvp5yOf29iV1BNT1Zhbn2Nm6ausrGroZSFdWdbUk5OU1xod4aVoquxsa2lmYt8bWBVT01QWGNxgI+dqK+yr6mekYJzZVlRTk9VXmt6iZikrLGxrKOXiHlqXlRPTlJaZnSDkp+pr7Gup5yOf3BjWFFOUFZhbn2MmqWtsbCqoZSFdmhcU09PU1xod4aUoaqwsK2lmYt8bmFXUE5RWGNxf46cp66wr6iekYN0ZlpTT1BVX2t5iJaiq7Cwq6OXiXprX1VQT1NaZnOCkZ6orrCtppyOgHFkWVJPUVdhbnyLmaSssK+qoJSGd2ldVVBQVF1odoWToKmur6ykmYx9b2JYUVBSWWNwf42bpayvrqiekYN0Z1xUUFFWX2t5iJWhqq6vqqKXiXpsYFdRUFNbZnOCkJ2nra+tppyPgHJlWlNQUlhhbnyKmKOrrq6poJSGeGpeVlFRVV1odoSSnqitrqukmYx+cGNZU1FTWWNwfo2apKuuraeekoR1aF1VUVJWX2t4h5Sgqa2uqqKXiXttYVhSUVRbZnOBj5ulrK6spZuPgXNmW1RRU1hhbXuJl6Kpra2ooJSHeWtgV1JSVl1odYSRnaasraqjmYx+cWRaVFJUWmRwfoyZo6qtrKeekoR2aV5WUlNXX2t4hpOfp6ytqaGXinxuYllUUlVcZnOAjpqkq62rpZuPgXRnXVZSVFlibXuJlaCorKyon5SHeWxhWFNTVl5odYOQnKWrrKqjmY1/cWVbVVNVWmRwfYuXoqmsq6adkoV3al9XU1RYYGt4hZKepqusqKGXinxvY1pVU1ZcZnKAjZmjqayqpJuPgnVoXldUVFlibXqIlJ+nq6unn5SHem1iWVVUV15odYKPm6Sqq6mimY2AcmZdVlRVW2RwfYqWoairqqWdkoV4a2BZVVVZYGt3hZGdpaqrqKGWin1wZVxWVFddZnJ/jJiiqKuppJuPgnVpX1hVVVpibXqHk56mqqqmn5SIe25jW1ZVWF9pdYKOmqOoqqiimY2Ac2deV1VWXGRwfImVn6aqqaWdkoV4bGFaVlVZYWt3hJGbpKmqp6CWi35xZl1XVVddZ3J/jJehp6qoo5uPg3ZqYFlWVltjbXmGk52lqamlnpSIe29kXFdWWV9pdIGOmaKnqaehmI2BdGhfWVZXXGVvfImUnqWpqKSckoZ5bWNbV1ZaYWt3g5Cao6ippqCWi35yZ15YVlheZ3J+i5afpqinopqQg3drYVpXV1tjbXmGkpyjqKilnpSIfHBlXVhXWWBpdIGNmKGmqKahmI2BdWlgWldYXWVve4iTnaSop6OckoZ6bmRcWFdbYWt2g4+ZoaaopZ+Wi39zaF9ZV1lfZ3J+ipWepaemopqQhHhsYlxYWFxjbXmFkZuipqeknZSJfXFmXllYWmBpdICMl5+lp6WgmI2BdWphW1hZXmVve4eSnKOmpqObkoZ6b2VdWVlcYmt2go6YoKWnpJ+Wi39zaWBbWVpfZ3J9iZSdo6aloZqQhHhtZF1ZWV1kbXiEkJqhpaajnZSJfXJnX1pZW2FpdH+Llp6kpqSgmI2CdmtiXFlaXmZve4aSm6KlpaKbkod7cGZfWlpcYmt2go2Xn6Smo56Wi4B0amFcWltgaHJ9iJOcoqWkoJmQhHluZV5aWl5kbXiEj5mgpKWinJSJfnJoYFxaXGFpdH+KlZ2jpaSfl42Cd2xkXVpbX2ZveoaRmqGkpKGbkod8cWdgW1tdY2t2gYyWnqOko52Vi4B1a2NdW1xgaHJ8iJKboaSkoJmQhXpvZl9bW15lbXiDjpefo6ShnJOJfnNpYl1bXWJqdH+KlJyhpKOel42DeG1lX1xcYGZveoWQmZ+jo6CakYd8cWhhXVxeZGx2gYuVnaKjop2Vi4F2bGReXF1haHJ8h5GaoKOjn5iPhXpwZ2BdXF9lbniDjZaeoqOhm5OJf3RqY15cXmNqdH6Jk5ugo6Kel42DeG5mYF1dYGdweoWPmJ6iop+akYd9cmliXl1fZGx2gIuUnKGioZyVi4F2bWVfXV5iaXJ8hpCZn6KinpiPhXtxaGFeXWBmbniCjJWcoaKgm5OJf3VrZF9dX2NqdH6IkpqfoqGdlo2DeW9nYV5eYWdweoSOl52hoZ+ZkYh9c2pjX15gZWx1gIqTm5+hoJyUjIF3bmZgXl9iaXJ8ho+YnqGhnZePhntxaWNfXmFmbneCjJSboKGfmpOKgHVsZWBeYGRrc32IkZmeoKCclo2EenBoYl9fYmhweYONlpygoJ6ZkYh+dGtkYF9hZWx1f4mSmZ6gn5uUjIJ4b2diX2BjaXJ7hY+XnKCgnZePhnxyamRgX2JnbneBi5OanqCemZKKgHZtZmFfYGVrdH2HkJidn5+blY2EenFpY2BgY2hweYOMlZuen52YkYh+dWxlYWBhZm11f4mRmJ2fnpqUi4J4b2hjYGFkanJ7hY6Wm56fnJaPhnxza2VhYGJnbneBipKZnZ+dmZKKgHduZ2JgYWVrdH2Gj5acnp6blY2Ee3JqZGFhZGlweYKMlJqdnpyXkIh/dW1mYmFiZ211f4iQl5yenZmTi4J5cGlkYWJlanJ7hI2Vmp2em5aPhn10bGZiYWNob3eAiZKYnJ6cmJKKgXdvaGRiYmZsdHyGjpWbnZ2alI2Ee3JrZWJiZGlweYKLk5mcnZuXkIh/dm5oY2JjZ211foePlpudnJmTi4N6cWplYmNla3J7hIyUmZydmpWPhn11bWdjYmRpb3eAiZGXm52bl5GKgXhwaWVjY2dsdHyFjZSZnJyZlI2FfHNsZ2NjZWpxeYGKkpebnJqWkIh/d29pZWNkaG51foePlZqcm5iTi4N6cmtmZGRma3J6g4uTmJucmZWOhn51bmhlY2Vpb3eAgICAgIGBgIB/fn19fX1+f4GCg4SDgoF/fXt6ent8f4GEhoeHhYN/fHl3d3d6fYGFiIqKiIWBfHh1c3R3e4CFioyNjIiDfXdzcXFzeH6Fi4+Qj4uFfndybm1wdXyEi5CTk4+JgXhxbGpscXmCipGWlpOMhHpxamdobXV/iZKYmpeRh3xyaWVkaHF7h5KZnZuVi39zaWNhZGx3hJCan5+akIN2amFeYGdzgY6aoaOelYh5a2FbXGJufIuZoqajmo19bmFZWF1od4iXo6inoJOCcWJYVVhicoOUoqqrpZiIdWRYUlRdbH6Roayvqp+OemdYUE9XZXiMn6yyr6WUgGtaT0xRX3KHm6u0tKubhnBcT0lMWGuBl6m1uLGijXZgT0dHUWN6kqe1u7aplHxlUUVDS1xzjKO0vbuwnIRqVEVARVRrhZ6yvsC3pIxxWEY9QE1jfZiuvcK7q5N4X0o/PkhcdZCousK+sJuAZk9BPUVWbomitsDAtaGIbVVEPkJQZoGbsb7BuaiQdVxJP0BLX3mUq7vBvK6XfGJNQT5HWXGMpbfAv7OehGpTQz5DU2qEnrO/wLekjHFZRz9BTmN9l628wbuqk3lfS0A/SVx1kKe5wL2wmoBmUEI/RVZuiKG0v7+1oYhuVkY/Q1FmgJqwvcC4p5B1XUpAQUxgeZOqusC8rZd9Y05CP0hZcYyktr++sp6EalRFP0RUaoSdsr6/tqSMclpIQEJOY3yWrLvAuqqTeWBMQUBKXXWPp7i/vK+agWdSREBGV26IoLO+vrShiG5XR0BEUWaAma+8v7inkHZdS0FCTGB5kqm5v7usl31kT0NASFpxi6O1vr2xnYVrVUZARVRqhJywvL61pIxyW0lBQ09jfJarur+5qpN6YU5CQUtddY6mtr67r5qBaFNFQUdXboefsr29s6GIb1hIQURSZ4CZrbu+t6aQdl5MQkNNYHiSqLi+uqyXfmVRREJJWnGKorS9vLGdhWxWR0FGVWqDnK+7vbWjjHNcSkJEUGN8laq5vbipk3piT0RCS111jqW1vbqumoFpVEZCSFduh56xvLyyoIlwWUlCRVJnf5isub22ppB3X01DRE5geJGntr25q5d+ZlJFQ0pacYqhs7y7sJ2FbFdIQkdVaoObrrq8tKOMc11MQ0VQZHyUqbe8t6iTe2NQRURMXnSNpLS8ua2agmlVR0NJWG6GnrC6u7KgiXBaSkNGU2d/l6u4vLWmkHdgTkRFT2F4kKa1vLirln5mU0ZES1txiaCyu7qvnYVtWElESFZqgpqtubuzo4x0XU1ERlFke5Ootru2qJN7ZFFGRU1edI2js7u4rZqCalZIREpYboadr7m6saCJcVtLREdUZ3+Wqre7tKWQeGFPRkZPYXiQpbS6t6qWf2dUSEVMW3GJn7G5ua+chm5ZSkVJVmqCmay4urKijHReTkZHUmR7k6e1urWnk3tkUkdGTl50jKKyubesmYJrV0lFS1luhZyuuLmwn4lxXE1GSFRnfpaptrmzpZB4YlBHR1BheI+ks7m2qpZ/aFVJRk1ccYifr7i4rpyGblpLRkpXaoKYq7e5saKMdV9PR0hSZHuSprS5tKeTfGVTSEdPX3SMobG4tquZg2tYS0ZMWW6Fm623uK+fiXJdTkdJVWd+lai1uLOkkHljUUhIUWJ3j6OyuLWpln9pVkpHTVxxiJ6ut7etnIZvW01HS1drgZiqtbixoY11YFBISVNle5Gls7izppN8ZlRJSE9fdIugsLe1q5mDbFlMR0xaboSarLa3r5+Jcl5PSEpVaH6Up7S3sqSQeWNTSUlSYneOorG3tKiWgGlXS0hOXXGIna22tqychnBcTkhMWGuBl6m0t7ChjXZhUUlKVGV6kaSyt7Kmk3xnVUtJUF90ip+utrSqmYNtWk1JTVpuhJqrtbaunolzX1BJS1ZofpSmsraxo5B5ZFRKSlJid42hsLazqJaAalhMSU9dcYecrLW1rJuGcF1PSU1Za4GWqLO1r6CNdmJSSktUZXqQo7G2sqWTfWhWTEpRYHSKnq21s6mYg21bTkpOW26Emaqzta2eiXRgUUpMV2h9k6WxtbCjkHplVUtLU2N3jaCutbKnlYBrWU1KUF5xh5urtLSrm4ZxXlBKTllrgJWnsrSuoI13Y1NLTFVlepCir7SxpZJ9aFdNS1JgdImdrLSyqZiDblxPS09cboOYqbK0rJ2KdGFSS01XaH2SpLC0r6KQemZWTUxUY3eMn620saaVgGtaT0tRXnGGmqqys6qbh3FfUUxPWmuAlaaxs62gjXdkVExNVmZ6j6Gus7Ckkn5pWE5MU2F0iZyrs7GomIRvXVBMUFxug5ensbKrnYp1YVNMTlhpfZKjr7Ouoo97Z1dOTVVjd4yfrLKwppWBbFtQTFJfcYaZqbGyqZqHcl9STVBaa4CUpbCyrJ+NeGRWTk5XZnqOoK2yr6OSfmpZT01UYXSJnKqxsKeYhG9eUU1RXW6DlqawsaudinViVE5PWWl9kaKusq2hj3tnWE9OVWR3i56rsa+llYFtXFFOU19xhZmosLCpmodyYFNOUVtsf5OkrrGsn414ZVdPT1dmeo6grLGuo5J+alpQTlRidIibqbCvp5eEcF9TTlJdboKWpa+wqpyKdmNVT1BZaXyQoa2xrKGPe2hZUE9WZHeLnaqwrqSVgW5dUk9UYHGFmKevr6iah3NhVU9RXGx/k6OtsKuejHlmWFBQWGd5jZ+rsK2ikn5rW1JPVWJ0iJqor66ml4RxX1RPU15ugpWkrq+pnIp2ZFdQUVppfJCgrK+roI98aVpRUFdld4qcqa+tpJSBbl5TUFRgcYWXpq6up5mHdGJWUFJcbH+Soqyvqp6MeWdZUVFZZ3mNnqqvrKKSf2xcU1BWY3SHmaeuraWXhHFgVVBUX2+ClKOtrqibindlWFFSW2p8j5+qrqqfj3xqW1JRWGV3ipuorqyjlIJvX1RRVWFxhJalra2mmYd0Y1dRU11sf5Ghq66pnYx6aFpSUlpneYydqa6roZF/bV1UUldjdIeYpq2spJaEcmFWUlVfb4GToqutp5uKd2ZZUlNcanyOnqmtqZ+PfGpcVFJZZXeJmqetq6KUgm9gVVJWYXGElqSsrKWYh3VkWFJUXmx+kaCqraidjHpoW1NTWmh5jJyorKqgkX9tXlVTWGR0hpelrKukloVyYldTVmBvgZOhqqymmop3Z1pTVFxqfI6eqKypno99a11VU1lmd4mZpqyqopOCcGFXU1dicoOVo6qrpZiHdWVZVFVebX6Qn6msp5yMemlcVVRbaHmLm6arqaCRf25fVlRZZHSGl6SqqqOWhXNjWFRXYG+BkqCpq6aainhnW1VVXWt8jZ2nq6iej31sXlZUWmZ3iJilqqmhk4JxYlhUWGJyg5ShqaqkmId2ZlpVVl9tfo+eqKqmm4x7al1WVVxpeYuapaqon5GAb2BXVVpldIaWo6mpopWFc2RZVVhhb4CRn6iqpZmKeGhcVlZea3uNnKaqp52OfW1fV1ZbZ3eImKOpqKCTgnFjWVVZY3KDk6CoqaOXh3ZnW1ZXYG1+j52mqaWbjHtrXldWXWl5ipmkqaeekYBvYVhWWmV0hZWhqKihlYV0ZVpWWWJwgJGep6mkmYp5aV1XV19re4ybpammnI5+bWBYV1xnd4eXoqinoJOCcmRaV1pkcoOTn6eoopeHd2dcV1hgbn6OnKWopJqMe2xfWFdeaXmJmKOopp6QgHBiWldbZnSFlKCnp6GUhXRmXFdaYnCAkJ2mqKOYinlqXlhYX2x7jJqkqKWcjn5uYVlYXWh3h5ahp6afkoNyZFtYW2RygpKepqehlod3aF1YWWFufo6bpKejmox8bGBZWV5qeYmYoqelnZCAcWNbWFxmdISUn6amoJSFdWddWFtjcICPnKWnopiJemtfWVlgbHuLmaOmpJuOfm9iWlleaHeHlaCmpZ6Sg3NlXFlcZXKCkZ2lpqCWh3dpXllaYm59jZqjpqKZjHxtYVpaX2p5iZehpqSckIFxZFxZXWd1hJOepaWflIV1aF5aXGRwgI+bo6Whl4l6a2BaW2Fse4qYoqWjmo5+b2NcWl9pd4aUn6WknZKDdGZdWl1lc4KQnKSloJWHeGpfWltjb32MmaKlopmLfG5iW1tga3mIlqClo5yPgXJlXVpeZ3WEkp2kpJ6ThXZoX1tdZHF/jpqipKCXiXpsYVtcYm17ipegpKKajX9wZF1bYGl3hpSepKOckYN0Z15bXmZzgZCboqSflYd4a2FcXWNvfYyYoaShmIt9bmNdXGFreYiVn6Oim4+BcmZeXF9odYORnKKjnZOFdmlgXF5lcX+NmaGjn5aJe21iXV1ibXuJlp+joZmNf3FlXlxganeFk52iopyRg3VoX1xfZ3OBj5qho56Uh3lrYl1eZG99i5ego6CXi31vZF5dYmx5h5SeoqGaj4FzZ19dYGl1g5GboaKckoV3amFdX2Zxf42ZoKKelol7bmNeXmNue4mVnqKgmI1/cWZfXWFqd4WSnKGhm5CDdWlhXWBnc4GOmaChnZSHeWxjXl9lcH2Ll5+hn5eLfXBlX15jbHmHk52hoJmOgXRoYF5haXWDkJqgoZyShXdrYl5gZnF/jJifoZ2ViXtuZF9fZG57iJWdoZ+YjX9yZ2BeYmt3hZGboKCakIN2amJeYWhzgY6Zn6Cck4d6bWRfYGZwfYqWnqCelot9cGZgX2RteYaTnKCfmY6BdGlhX2JqdYOPmZ+gm5GFeGxjX2Fncn+Ml56gnZSJfG9lYGBlbnuIlJygnpeMf3NoYV9ja3eEkZqfn5mQg3ZrY2BiaXSAjZien5uTh3puZWBhZnB9ipWcn52Vin5xZ2FgZG15hpKbn56YjoF1amJgY2p1go+Ynp+akYV4bWRgYmhyf4uWnZ+clIl8cGZhYWZve4iTm5+dloyAc2liYWRsd4SQmZ6emY+Dd2xkYWNpdICNl52empKHem9mYWJncX2JlJuenJWKfnJoYmFlbnmGkZqenZeNgXVrZGFka3aCjpednZmQhXltZWFjaXJ+i5WcnpuTiHxxZ2JiZ297h5KanZyWjIB0amNiZW13hI+YnZ2Yj4N3bGViZGp0gIyWnJ2Zkod7b2diY2hxfYmTmp2blIp+cmljYmZueYWQmJ2clo2CdmtlYmVsdoKNlpycmJCFeW5mY2Rpc36KlJqdmpOIfHFoY2NncHuHkZmcm5WLgHRrZGNmbXiDjpecnJeOg3htZmNla3SAi5WbnJmRh3twaGNkaXJ9iJKZnJqTin5zamRjZ295hY+Xm5uWjYJ2bGZjZmx2gY2Vm5uXj4V5gICAgICAgICAgH9/fn59fXx8fHx8fX1+f4CBgoOEhYaGhoaGhYSCgX99fHp4d3Z2dnZ3eHl7fX+ChIaIiouMjYyMioiGg4F9enh1c3Fwb29wcnR3en2BhYiLjpCSk5OSkI6Lh4N/e3dzb21raWlqa25xdXp+g4iNkZSXmJmZl5SRjYiCfXdybWlmZGNjZWdrb3V7gYeNkpebnp+fnpuYk42HgHlzbGdjX11dXmBkaW92fYSMkpmeoqSlpaOfmpSNhX11bWZgXFhXV1lcYWhvd4CJkZmfpamrq6qmopuTi4J4b2dfWVVSUVJVWWBocXqEjpegp6ywsbGuqqObkoh+c2lgWFJNS0tNUVhfaXN+iZSep66ztre2sqykmpCEeG1iWVBKRkVGSU9XYGt3g4+bpq+2u729urWto5iMf3JmW1FJQ0A/QUZNV2JufImWo662vcHCwLy1rKGUh3psYFRLRD89PkJIUFtndIGPnKexub/Bwb+5saecj4F0Z1tRSEI+PkBES1VgbHqHlKGstbvAwcC8tq2ilol8b2JXTUVAPj5CR09ZZXJ/jZmlr7e9wMG/urKpnZGEdmldU0pDPz5AREtUXmp3hZKeqbO6v8HAvLaupJiLfnFkWU9HQj8/QUdOWGNwfYqXo622vL/Avrqzqp+ThnhrX1VMRUA/QERKUl1pdYOQnKexuL3AwL23r6WajYBzZltRSUNAP0FGTVdibnuIlaGrtLq+wL66tKuhlYh7bmJXTUZCQEBDSVFbZ3OBjpqlr7e8v7+9uLCnnI+CdWldU0pEQUBCRk1WYGx5hpOfqbK5vb++u7SsopaKfXBkWU9IQ0BBQ0lQWmVxfouYo621u76/vbixqJ2RhHdrX1VMRkJAQkZMVF9qd4SRnaewt7y+vru1raOYjH9yZltRSURBQUNIT1lkcHyJlqGrs7m9vry4sqmfk4Z6bWFXTkdDQUJFS1NdaXWCjpqlr7a7vb27tq6lmo6BdGhdU0tFQkFDSE9XYm56h5OfqbK4vL28ubKqoJWIfG9jWVBJREJCRUtSXGdzgIyYo620ur29u7avppuQg3ZqX1VNR0NCREhOVmFseIWRnaewt7u9vLmzq6GWin5xZVtSSkVDQ0VKUVtlcX6KlqGrs7i8vLu2sKedkYV5bGFXTkhEQ0RHTVVfanaDj5ulrrW6vLy5tKyjmIyAc2hdU0xGRENFSlFZZG98iJSfqbG3u7y6t7ConpOHe25jWVBKRUNER01UXml0gY2Zo6y0ubu7ubStpJqOgnZqX1VNSERERUlQWGJueoaSnaevtrq7urexqaCViX1xZVtSS0ZEREdMU11nc3+Ll6Grsre6u7m0rqWbkIR4bGFXT0lFREZJT1dhbHiEkJulrrS5urq3sqqhlot/c2ddVE1IRUVHTFNbZnF9iZWfqbC2ubq5ta6mnJGGem5jWVFLR0VGSU9WYGp2go6Zo6yzt7q6t7KropiMgXVpX1ZOSUZFR0tSWmRve4eSnaevtbi6uLWvp56Th3xwZVtSTEhGRklOVV5pdICMl6Gqsba5ubeyrKOZjoN3a2FXUEpHRkdLUVljbnmFkJulrbO3ubi1sKiflYl+cmddVE1JRkdJTlVdZ3J+ipWfqLC1uLm3s6ykm5CEeW1jWVFMSEdIS1FYYWx3g46Zo6uytri4tbCpoJaLf3RpX1ZPSkdHSU1UXGZxfIiTnaeutLe4t7OtpZyRhntvZVtTTUlHSEtQV2BqdoGMl6GqsLW3t7WwqqGYjYF2a2FYUUtISElNU1tlb3qGkZulrLK2t7azrqadk4h9cWddVU5KSEhLUFZfaXR/i5WfqK+0t7e1sauimY6DeG1jWVJNSUhJTVNaY255hI+ao6uxtbe2s66nnpWKfnNoX1ZQS0lJS09WXmhyfYmTnaats7a2tbGro5qQhXpvZFtUTkpJSk1SWWJsd4KNmKGpr7S2trOvqKCWi4B1amFYUUxKSUtPVV1mcXyHkpykrLG1trWxrKSckYd8cWZdVU9LSkpNUlhha3WAi5afqK6ztbWzr6mhl42Cd2xiWlNOS0pLT1RcZW96hZCao6qwtLW0saylnZOIfXNoX1dRTEpKTVFYYGl0fomUnaatsbS1s6+popmOhHluZFxUT0xKS09UW2RueIOOmKGpr7O0tLGtpp6Uin90amFZUk5LS01RV19ocn2Hkpykq7CztLOvqqOakIV7cGZdVlBNS0xPVFpjbHaBjJafp62xtLSxraefloyBdmxiWlRPTEtNUVZeZ3B7hpCaoqqvsrOzr6qjm5GHfHJoX1dSTkxMT1NaYmt1f4qUnaWssLOzsa2noJeNg3huZFxVUE1MTVFWXWVveYSOmKGorrGzsq+rpJyTiX50amFZU09NTU9TWWFpc36Ikpykqq+ysrGtqKGYj4R6cGZeV1FOTU1QVVxkbniCjJafpqywsrKvq6WdlIqAdmxjW1RQTU1PU1hgaHJ8hpGaoqmusbKxrqiimZCGfHFoX1hTT01OUFVbY2x2gIuUnaWrr7Gxr6umnpWMgndtZFxWUU5OT1JYX2dweoWPmKCnrbCxsK6popqRh31zamFaVFBOTlBVW2JrdX+Jk5yjqa6wsa+spp+XjYN5b2ZeV1JPTk9SV15mb3mDjZafpquvsbCuqaObk4l/dWtjW1VRT09RVFphanN9h5GaoqitsLCvrKegmI6Fe3FoYFlUUE9QUlddZW53gYuVnaSqrrCwrqmknJSKgXdtZF1XUlBPUVRaYWlyfIWPmKCnrK+wr6ynoZmQhnxzamFaVVFQUFJXXWRtdoCKk5ujqa2vr62qpJ2VjIJ4b2ZeWFNRUFFUWWBocXqEjZaepaqur66sp6GakYh+dGtjXFZSUFBSVlxja3V+iJGaoaesrq+tqqWelo2EenFoYFpVUlBRVFlfZ295goyVnaSpra6urKiim5KJgHZtZV1YU1FRU1ZbYmpzfYaPmKCmqq2uraqln5eOhXxyaWJbVlNRUlRYXmZud4GKk5uiqKutrayoopyTi4F4b2ZfWVVSUVNWW2FpcnuFjpaepKmsra2qpp+YkId9dGtjXFdUUlJUWF5lbXZ/iJGaoaaqra2rqKOclIyDeXBoYFpWU1JTVlthaHF6g4yVnKOoq62sqqagmZGIf3ZtZV5YVVNTVFhdZGx0foeQmJ+lqaysq6ijnZaNhHtyaWJcV1RTU1ZaYGdveIGLk5uip6qsrKqmoZqSiYB3bmZfWlZUU1VYXWNrc3yFjpaepKirrKuopJ6WjoV8c2tjXVhVU1RWWmBmbneAiZKZoKWpq6uqpqGbk4uCeXBoYVtXVFRVWFxianJ7hI2VnKKnqqurqKSel4+HfnVtZV9ZVlRUVlpfZm12f4eQmJ+kqKqrqaaim5SMg3pyaWJcWFVUVVhcYmlxeYKLk5uhpqmqqqikn5iRiH93bmdgW1dVVVZaX2VsdH2Gjpado6epqqmmopyVjYR8c2tkXllWVVZYXGFocHiBiZKZn6SoqqqopJ+ZkomBeHBoYVxYVlVXWl5ka3N8hI2VnKGmqaqppqKdlo6GfXVtZV9aV1ZWWFxhZ293f4iQmJ6jp6mpqKSgmpOLgnpxamNdWVdWV1peZGpyeoOLk5qgpaipqKainZePh392bmdhXFhWVlhbYGZudn6Gj5adoqaoqaeloJqTjIN7c2tkX1pYV1daXmNqcXmCipKZn6OnqKimo56XkIiAeHBoYl1ZV1dYW2BmbXR9hY2Vm6Glp6inpaCblI2FfHRtZmBcWVdYWl1iaXB4gIiQl52ipqenpqOemJGJgXlxamNeWlhYWVtgZWxze4SMk5qfpKanp6Shm5WOhn52bmdhXVpYWFpdYmhvd3+Hj5acoaWnp6ajnpmSioN6c2tlX1tZWFlbX2VrcnqCipKYnqKlp6akoZyWj4d/d3BpY15bWVlaXWJnbnZ+ho2Um6Cjpqalo5+Zk4yEfHRtZmFdWllZXF9kanF5gYmQl52hpKampKGclpCIgHlxamRfXFpZWl1hZ211fISMk5meoqWmpaOfmpSNhX11bmhiXltaWlxfZGpweICHj5aboKOlpaShnZeRiYJ6cmtlYF1aWltdYWZtdHuDipKYnaGkpaWjn5qUjYZ+d3BpY19cWlpcX2NpcHd+ho2Ump+ipKWkoZ2YkYqDe3RtZ2JeW1pbXWFmbHN6gomQlpygo6Skop+blY6HgHhxamVgXVtbXF9jaG92fYWMk5meoaOko6GdmJKLhH11bmhjX1xbXF1hZWtyeYCIj5Wbn6KkpKKfm5aPiIF5cmxmYV5cW1xfY2hudXyDi5GXnKCjo6OhnZmTjIV+dnBpZGBdXFxeYWVrcXh/ho2UmZ6ho6Oin5uWkImCe3RtZ2JfXVxdX2NnbXR7gomQlpufoqOioZ2Zk42Gf3hxa2VhXl1cXmFlanB3foWMkpidoKKiop+bl5GKg3x1bmlkYF5dXV9iZ21zeoGIj5WanqGioqCdmZSOh4B5cmxnYl9dXV5hZWlvdn2Ei5GXm5+hoqGfnJeRi4R9dnBqZWFfXV5fYmdscnmAh42TmZ2goaGgnZqVj4iBenRtaGNgXl5fYWRpb3V8g4mQlpqeoKGhn5yXkoyFfnhxa2ZiX15eYGJma3F4f4WMkpecn6ChoJ2alY+Jgnt1b2llYV9eX2FkaW50e4KIj5SZnZ+goJ+cmJONhn95cmxnY2BfX2BiZmtxd36Ei5GWm56goJ+dmpWQioN9dnBqZmJgX19hZGhtc3qAh42TmJyeoKCenJiTjYeBenRuaWRhYF9gY2ZrcHZ9g4qQlZmdn6CfnZqWkYuEfndxbGdjYWBgYWRobXN5f4aMkpebnZ+fnpyYk46Ignt1b2pmYmBgYWNmam91fIKIjpSYnJ6fn52alpGLhX94cm1oZGJgYGJkaGxyeH6Fi5GVmpyen56cmJSPiYN8dnBrZ2NhYWFjZmpvdXuBh42Tl5udnp6dmpaSjIaAenRuaWVjYWFiZGhscXd9hIqPlJibnZ6dm5iUj4qEfXdxbGhkYmFiY2ZqbnR6gIaMkZaanJ2enJqWko2HgXt1b2pnZGJiYmRobHF2fIKIjpOXmp2dnZuYlJCKhH54c21pZWNiYmNmaW5zeX+Fi5CVmJudnZyal5KNiIJ8dnBsaGVjYmNlZ2twdnuBh42SlpmcnZybmJWQi4V/eXRvamdkY2NkZmluc3h+hIqPlJeanJycmpeTjomDfXdybWlmZGNjZWdrcHV7gIaMkZWYm5ycm5iVkYyGgHp1cGtoZWNjZGZpbXJ3fYOJjpKWmZucm5qXk46JhH54c25qZ2RjZGVna290eoCAgICAgYGBgYGBgIB/fn19fHx8fHx9fn+AgoOEhYaGhoWEgoB+fHp5eHd3d3h6fH6Bg4aIiouLiomHhYJ+e3h1c3JycnR2eXyAhIiLjo+Qj46LiIR/e3ZzcG5tbW9ydXp/hImOkZSVlJOQjIaBe3VwbGloaGptcXd9hIqQlJiampiVkIqDfHVvaWVjY2RobXN7goqRl5uen52alI6GfnVuZ2JfXl9jaG93gImSmZ+io6KfmZKJgHZtZV9bWVpdY2t0foiSmqGmqKikn5eNg3huZF1XVVVYXWZveoaRm6Opra2qpJySh3pvZFtUUFBSWGBrdoOQm6WssbKwqqKXi35wZFpSTUtNUlplcoCNmqavtLa1sKidkIFzZVlQSUZHTFRfbXyLmaawt7u6tq6jlYZ2Z1lORkJCRk5ZZ3eHl6Wxur/AvLSpm4t6aVpNRD49QUhTYnKDlKOwusDCv7itn5B/bl5QRj89P0ZQXm1+j5+tuL/CwLqwo5SDcmJUSUE+P0RNWml6i5uptb3Bwbyzp5iId2ZYTEM+PkJLVmV1hpalsrvAwb22qpyMe2tcT0VAPkFIU2FxgZKhr7m/wb64rqCRgG9gUkhBPkBGUF1sfY2dq7a9wL+6saSVhXRkVkpDPz9ETVloeImZp7O7wMC8s6iZiXhoWU1FQD9DS1ZkdISVpLC5v8C9tqudjX1sXVBHQT9CSFNgb4CQoK23vcC+uK6hkoFxYVRJQj9BRlBca3uMnKm0vL+/urGlloZ1ZldMREBARU1ZZ3eHl6ayur+/u7Oomop6altPRkFAQ0tVY3KDk6KuuL2/vLarno9+bl9SSEJAQkhSX25+j56rtby/vbiuopODc2NWS0RAQUdPXGp6ipqos7q+vrmxpZeHd2dZTkZBQUVNWGZ2hpaksLi9vruzqJuMe2xdUUhCQURLVWJxgZGgrba8vry1rJ+QgHBhVEpEQUNJUl5tfY2cqbS7vr23rqKUhHRlV01FQkJHT1tpeYmYprG5vb25saaYiXlpW09HQkJFTVhldISUoq63vL26s6mcjX1tX1JJREJES1VhcICQnqu1u727tayfkYFxY1ZMRUJESVJebHyLmqiyub28t66jlYV2Z1lOR0NDR09aaHeHlqSvt7y8uLGmmYp6a11RSURDRk1XZHODkqCstbu8urOpnI5+b2BUS0VDRUtUYW9/jp2ps7m8urWsoJKDc2RXTUZDRElSXWt6ipmmsbi7u7evo5aHd2hbUEhEREhPWmd2hpWirra7u7ixp5qLe2xeU0pFREZNV2RygZGfq7S5u7mzqZ2PgHBiVkxGREZLVGBufY2bqLK4u7q1rKGThHVmWU9IREVJUl1qeYiXpK+2urq2r6SXiHlqXFFKRUVIT1pmdYSToay0ubq3saeajH1uYFRMRkVHTVdjcYCPnamyuLq4s6qekIFyZFdOSEVGS1RgbXyLmaawt7q5tKyhlIV2aFtQSUZGSlJcaXiHlaOttbm5tq+kl4l6a15TS0ZGSU9ZZnSDkp+qs7i5t7Gnm41+b2JWTUhGSE1WYnB/jpunsbe5uLKqnpGCc2VZT0lGR0xUX2x7ipikrrW5uLSsopWGd2lcUktHR0pSXGl3hpShrLS4uLWupZiKe21gVUxIR0lPWWVzgpCdqbG3uLawp5yOf3FjWE9JR0hOVmJvfoyapq+1uLeyqp+Sg3VnW1FKR0hMVF9reoiWo620uLe0rKKVh3lrXlRMSEdLUlxodoSSn6qyt7i1rqWZi31vYVZOSUdKUFlkcoCPnKewtbe2sKicj4FyZVlQSkhJTlZhbnyLmKSutLe2sqqfk4V2aVxTTEhJTVRea3iHlaGrsra3s6yilol6bGBVTUlIS1JbZ3WDkZ6osbW3tK6lmox+cGNYT0pISlBZZHF/jZqmrrS2tbConZCCdGdbUkxJSk5WYW17iZejrLO2tbGqoJOGeGpeVE1JSU1UXmp3hZOfqrG1trOso5eKfG5hV09KSUxSW2Z0go+cp6+0trSupZqNf3JlWlFLSUtQWGNwfoyZpK2ztbSwqJ2Rg3VoXFNNSktPVmBseoiVoauxtbWxqqCUh3lsYFZPS0pNVF1pdoSSnqiwtLWyrKOYi31vY1hQTEpNUltmc4COm6Wus7WzrqWbjoFzZltSTUtMUVhjb32Kl6KrsbSzr6iekoR3al5VTktLT1ZgbHmGlJ+psLS0sKqglYh6bWFXUExLTlRdaHWDkJymrrO0sayjmIt+cWRaUk1LTVJbZXJ/jJmkrLK0sq2mm4+CdGhdVE5MTVFYYm57iZahqrCzs6+onpKFeGtgVlBMTFBWYGt4hZKeqK+ys7CqoZaJfG9jWVFNTE9UXWh0go+bpa2xs7Gro5mMf3JmW1NOTE5TW2VxfouXoquws7GtppyQg3ZpXlVPTU1RWGJueoiUn6ivsrKuqJ6ThnltYVhRTU1QVl9qd4SRnKatsbKvqqGWin1wZFpTTk1PVV1nc4CNmaOrsLKwq6OZjYBzZ11VT01PU1tkcH2KlqGpr7GxraackIR3a2BXUU5OUlhibXmGk56nrbGxrqiflId7bmNZUk9OUVdfanaDj5ukrLCxr6mhl4t+cWZcVFBOUFVdZ3N/jJiiqq+xr6ujmo6BdWleVlFOT1NbZG98iJWfqK6wsKylnJGFeGxhWFJPT1JZYWx4hZGcpaywsK2nn5SIfG9kW1RQT1FXX2l1go6Zo6qvsK6poZeMf3NnXVZRT1FVXWZyfouWoKiusK+qo5qPg3ZqYFhSUFBUW2Rve4eTnqasr6+spZ2ShnluY1pUUFBTWWFsd4SQm6Srrq+tp5+ViX1xZlxVUVBSV19pdICNmKGpra+tqaGYjIB0aV9XUlBRVl1mcX2JlZ+nrK+uqqOaj4R3bGFZU1FRVFtjbnqGkpylq66uq6Wdkod7b2RbVVFRU1lha3eDj5miqa2urKeflYp+cmdeV1JRU1dfaHN/i5agp6yuraihmI2BdWpgWVNRUlZdZnB8iJOdpauuraqjm5CEeW1jW1VSUlVbY215hZCbo6qtraulnZOIfHBmXVZTUlRZYWt2go2Yoaisraunn5aLf3NpX1hUUlNYX2hzfoqVn6arrayooZiOgndrYlpVUlNWXWVwe4eSnKSqrKypo5uRhXpuZFxWU1NVW2NteISPmaKorKyqpZ2TiH1yZ15YVFNVWWFqdYGMl6Cmq6yrpp+Wi4B1amFZVVNUWF9ocn2JlJ2lqqyrp6GZjoN4bWNbVlNUV11lb3qGkZujqKurqKObkYZ7cGZdV1RUVltjbHeDjpigp6urqaSdlIl+c2hgWVVUVVphanSAi5WepaqrqqafloyBdmtiW1ZUVVlfZ3F8iJKco6irqqehmY+EeW5lXVdVVVhdZW95hY+Zoaeqqqijm5KHfHFnX1lVVVdcY2x2goyXn6WpqqmknZSKf3RqYVpWVVZaYWp0f4mUnaSoqqmln5eNgndtY1xXVVZZX2dxfIeRmqKnqqmmoZmPhXpvZl5ZVlVYXWVueYSOmKCmqaqnopuSiH1yaWBaVlZXXGNsdoGLlZ6kqKmopJ2Vi4B1a2NcV1ZXW2Fpc36Ikpuip6mopZ+XjYN4bmVeWVZXWl9ncHuFkJmgpqmppqGZkIZ7cWdgWldWWV5lbniDjZaepKipp6Kbkol+dGpiW1hWWFxja3WAipSco6eop6OdlYuBdmxkXVlXWFthaXJ9h5GaoaaoqKSfl46EeW9mX1pXV1pfZ3B6hI6Yn6SnqKWgmZCGfHJpYVtYV1leZW13goyVnaOnqKaim5OJf3VrY11ZWFldY2t1f4mTm6Gmp6ajnZWMgnduZV5aWFhcYWlyfIaQmaCkp6ekn5eOhHpwaGBbWFhbYGdveYONlp6jpqeloJmRh31zamJdWVhaXmVtd4GLlJyipaeloZuTioB2bGReWllaXWNrdH6IkZqgpKamop2VjIN5b2dgW1lZXGFpcXuFj5eeo6amo56Xj4V7cmliXFpZW2Bnb3iCjJWcoqWmpKCZkYh+dGtkXlpZW19lbXaAiZOaoKSmpKGbk4qBd25mX1taWl5ja3N9h5CYn6OlpaKdlY2DenBoYVxaWl1iaXF6hI6WnaKlpaOel4+GfHNqY15bWlxgZ294gYuUm6GkpaOfmZGIf3VtZV9cWlxfZW11f4iRmZ+jpaSgm5OLgXhvZ2FdW1teY2pzfIaPl52ipKShnJWNhHtxaWJeW1tdYmlxeoOMlZyho6SinpePh310a2RfXFtdYWdud4GKkpqfo6Sin5mSiYB2bmZgXVtcYGVsdX6HkJieoqOjoJuUi4J5cGhiXlxcX2Rqc3yFjpacoaOjoZyWjoV7c2pkX1xcXmJpcHmCi5Oan6KjoZ2XkId+dW1mYF1cXmFnbneAiZGYnqKjop6ZkomAd29oYl5cXWBlbHR9ho+WnKGiop+alIyDenFqY19dXV9kanJ7hI2Um5+ioqCclo6FfHRsZWBdXV9jaXB5gYqSmZ6hoqCdl5CIf3ZuZ2JeXV5iZ252f4iQl52goqGemZKKgXhwaWNfXV5hZmx0fYWOlZufoaGfmpSMhHtya2VgXl5gZGpyeoOLk5qeoaGfm5WOhn11bWZhX15fY2lweIGJkZidoKGgnJeQiIB3b2hjX15fYmdudn6Hj5abn6GgnZiSioJ5cWpkYF9fYWZsdHyEjZSanqCgnpqUjIR8c2xmYV9fYWVqcnqCipKYnaCgn5uVjoZ+dm5oY2BfYGRpcHeAiJCXnJ+gn5yXkImAeHBpZGFfYGNobnV+ho6Vmp6gn52YkouDenJrZmJgYGJmbHN7hIyTmZ2fn52ZlI2FfXVtZ2NgYGFla3F5gYmRl5yen56alY+Hf3dvaWRhYGFkaXB3f4ePlZqen56bl5CJgXlxa2ViYGFjaG51fYWNk5mdn56cmJKLg3tzbGdjYWFjZ2xze4OLkpecnp6dmZSNhX12bmhkYWFiZmtxeYGIkJaanZ6dmpWPh394cGplYmFiZWlvd36GjpSZnJ6dm5aQiYJ6cmxnY2FiZGhudXyEjJKYnJ2dm5eSi4R8dG5oZGJiY2dsc3qCipCWmp2dnJiTjYZ+dnBqZWJiY2ZrcXiAh4+VmZydnJmVj4iAeXFrZmNiY2Vqb3Z+hY2TmJudnJqWkIqCe3NtaGRiY2VobnR8g4uRlpqcnJuXkouEfXVvaWVjY2RnbHN6gYmPlZmcnJuYk42Gf3dxa2ZkY2Rna3F4f4eNk5ibnJuZlI+IgXlybGhkY2Rmam92fYWMkpeanJyZlpCKg3t0bmllY2NlaW50e4OKkJWZm5yal5KMhX12cGpmZGQ=";window.VT_EMBEDDED=JSON.parse("{\"stories\": [{\"id\": \"s-dem-dai\", \"title\": \"\u0110\u00eam D\u00e0i \u1ede Ph\u1ed1 C\u1ed5\", \"author\": \"Minh Anh\", \"genre\": \"Trinh th\u00e1m\", \"description\": \"M\u1ed9t v\u1ee5 \u00e1n b\u00ed \u1ea9n gi\u1eefa l\u00f2ng ph\u1ed1 c\u1ed5, n\u01a1i m\u1ed7i con ng\u00f5 \u0111\u1ec1u gi\u1ea5u m\u1ed9t c\u00e2u chuy\u1ec7n. (Truy\u1ec7n m\u1eabu, x\u00f3a trong trang Admin)\", \"chapters\": [{\"title\": \"M\u1edf \u0111\u1ea7u\", \"src\": \"__TONE__\"}, {\"title\": \"V\u1ee5 \u00e1n \u0111\u1ea7u ti\u00ean\", \"src\": \"__TONE__\"}, {\"title\": \"Ch\u01b0\u01a1ng 3 (ch\u01b0a c\u00f3 audio)\", \"src\": \"\"}]}, {\"id\": \"s-trong-sinh\", \"title\": \"Tr\u1ecdng Sinh L\u00e0m L\u1ea1i\", \"author\": \"H\u1ea1 Vy\", \"genre\": \"Tr\u1ecdng sinh\", \"description\": \"T\u1ec9nh l\u1ea1i \u1edf tu\u1ed5i m\u01b0\u1eddi t\u00e1m, c\u00f4 quy\u1ebft \u0111\u1ecbnh vi\u1ebft l\u1ea1i cu\u1ed9c \u0111\u1eddi m\u00ecnh. (Truy\u1ec7n m\u1eabu)\", \"chapters\": [{\"title\": \"T\u1ec9nh l\u1ea1i\", \"src\": \"__TONE__\"}]}, {\"id\": \"s-kiem-dao\", \"title\": \"Ki\u1ebfm \u0110\u1ea1o V\u00f4 Song\", \"author\": \"L\u00e3ng Kh\u00e1ch\", \"genre\": \"Ti\u00ean hi\u1ec7p\", \"description\": \"M\u1ed9t thi\u1ebfu ni\u00ean, m\u1ed9t thanh ki\u1ebfm g\u1ec9 v\u00e0 con \u0111\u01b0\u1eddng l\u00ean \u0111\u1ec9nh v\u00f5 \u0111\u1ea1o. (Truy\u1ec7n m\u1eabu)\", \"chapters\": []}], \"music\": [{\"title\": \"Giai \u0111i\u1ec7u th\u1eed 1\", \"artist\": \"VTizen\", \"src\": \"__TONE__\"}, {\"title\": \"Giai \u0111i\u1ec7u th\u1eed 2\", \"artist\": \"VTizen\", \"src\": \"__TONE__\"}], \"posts\": [{\"id\": \"p1\", \"title\": \"Ch\u00e0o m\u1eebng \u0111\u1ebfn v\u1edbi VTizen Audio\", \"body\": \"Th\u01b0 vi\u1ec7n truy\u1ec7n audio \u0111ang \u0111\u01b0\u1ee3c c\u1eadp nh\u1eadt d\u1ea7n. H\u00e3y t\u1ea1o t\u00e0i kho\u1ea3n \u0111\u1ec3 l\u01b0u truy\u1ec7n y\u00eau th\u00edch v\u00e0 l\u1ecbch s\u1eed nghe.\", \"date\": 1797434610253}, {\"id\": \"p2\", \"title\": \"\u0110\u00e3 c\u00f3 nh\u1ea1c n\u1ec1n\", \"body\": \"B\u1ea5m n\u00fat \u266a \u1edf g\u00f3c ph\u1ea3i m\u00e0n h\u00ecnh \u0111\u1ec3 b\u1eadt nh\u1ea1c n\u1ec1n khi nghe truy\u1ec7n.\", \"date\": 1797607410253}]}".split("__TONE__").join(__T));</script><script>// VTData: đọc dữ liệu đã xuất bản từ Supabase.
+window.VTData = {
+  KEY: "vt-admin-draft",
+  async published() {
+    if (!window.vtSupabase) throw new Error("Chưa kết nối Supabase. Kiểm tra URL và publishable/anon key trước khi quản trị.");
+    const { data, error } = await window.vtSupabase.from("site_content").select("content").eq("id",1).maybeSingle();
+    if (error) throw new Error("Không tải được dữ liệu máy chủ: " + error.message);
+    if (!data?.content || typeof data.content !== "object") throw new Error("Không tìm thấy dữ liệu site_content. Hãy chạy supabase-schema.sql trước.");
+    return data.content;
+  },
+  draft() { try { return JSON.parse(localStorage.getItem(this.KEY)); } catch(e) { return null; } }
+};</script><script>/* VTIZEN ADMIN — quản lý truyện, chương audio, nhạc nền, bài đăng */
+(() => {
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cfg = window.VT_CONFIG || {};
+const GENRES = ["Ngôn tình", "Đô thị", "Tiên hiệp", "Huyền huyễn", "Trọng sinh", "Trinh thám"];
+const root = $("root"), pv = new Audio();
+let D, PUB, tab = "overview", W = null, wi = -1;
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const norm = d => ({ stories: d?.stories || [], music: d?.music || [], posts: d?.posts || [], events: d?.events || [] });
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const mv = (arr, i, d) => { const j = i + d; if (j >= 0 && j < arr.length) [arr[i], arr[j]] = [arr[j], arr[i]]; };
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))]
+  .map(b => b.toString(16).padStart(2, "0")).join("");
+const ss = {
+  get: () => { try { return sessionStorage.getItem("vt-admin"); } catch (e) { return null; } },
+  set: () => { try { sessionStorage.setItem("vt-admin", "1"); } catch (e) {} },
+  del: () => { try { sessionStorage.removeItem("vt-admin"); } catch (e) {} }
+};
+function toast(m) {
+  const t = $("toast"); t.textContent = m; t.classList.add("show");
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+const dirty = () => JSON.stringify(D) !== PUB;
+function chip() {
+  const c = $("chip"); if (!c) return;
+  c.textContent = dirty() ? "● Bản nháp chưa đăng" : "✓ Khớp bản đã đăng";
+  c.classList.toggle("warn", dirty());
+}
+let cloudSaveTimer = null;
+function persist() {
+  try { localStorage.setItem(VTData.KEY, JSON.stringify(D)); }
+  catch (e) { toast("Không lưu được bản nháp cục bộ."); }
+  chip();
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(async () => {
+    try {
+      if (!window.vtSupabase) return toast("Chưa cấu hình Supabase; dữ liệu vẫn được giữ tạm trên thiết bị này.");
+      const { data: authData, error: authError } = await window.vtSupabase.auth.getUser();
+      const user = authData?.user;
+      if (authError || !user) return toast("Phiên Admin đã hết hạn. Bản nháp vẫn được giữ trên thiết bị; hãy đăng nhập lại.");
+      const snapshot = clone(D), snapshotJSON = JSON.stringify(snapshot);
+      const { error } = await window.vtSupabase.from("site_content").upsert({ id: 1, content: snapshot, updated_by: user.id, updated_at: new Date().toISOString() }, { onConflict: "id" });
+      if (error) toast("Lưu trực tuyến thất bại; bản nháp vẫn được giữ: " + error.message);
+      else {
+        PUB = snapshotJSON; chip();
+        if (JSON.stringify(D) !== snapshotJSON) persist();
+      }
+    } catch (error) { toast("Không đồng bộ được. Bản nháp vẫn được giữ: " + (error?.message || "Lỗi kết nối.")); }
+  }, 900);
+}
+
+/* ---------- Đăng nhập ---------- */
+function showLogin() {
+  root.innerHTML = `<form class="login" id="lf"><p class="eyebrow">ADMIN</p><h1>Đăng nhập quản trị</h1>
+    <input class="field" id="adminEmail" type="email" placeholder="Email Admin" autocomplete="username" required>
+    <input class="field" id="pw" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+    <p class="auth-error" id="le"></p><button class="gold-btn btn-load" type="submit"><span>Vào trang quản trị</span></button>
+    <p class="ad-note">Tài khoản Admin được cấp quyền trong Supabase. Không dùng mật khẩu demo cũ.</p></form>`;
+  $("lf").onsubmit = async e => {
+    e.preventDefault(); const b=e.target.querySelector("button"); b.classList.add("loading"); b.disabled=true;
+    if (!window.vtSupabase) { $("le").textContent="Chưa cấu hình Supabase. Hãy điền URL và anon key trong supabase-config.js."; b.disabled=false; b.classList.remove("loading"); return; }
+    const {data,error}=await window.vtSupabase.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("pw").value});
+    if(error){$("le").textContent="Email hoặc mật khẩu không đúng.";b.disabled=false;b.classList.remove("loading");return;}
+    const {data:profile,error:pe}=await window.vtSupabase.from("profiles").select("role,status").eq("id",data.user.id).maybeSingle();
+    if(pe||profile?.role!=="admin"||profile?.status!=="active") { await window.vtSupabase.auth.signOut(); $("le").textContent="Tài khoản này chưa được cấp quyền Admin.";b.disabled=false;b.classList.remove("loading");return; }
+    start();
+  };
+}
+async function start() {
+  root.innerHTML = `<div class="page"><div class="sk sk-title"></div><div class="sk sk-block"></div><div class="sk sk-block"></div></div>`;
+  try {
+    const pub = norm(await VTData.published());
+    PUB = JSON.stringify(pub);
+    const local = VTData.draft();
+    const localDraft = local && typeof local === "object" ? norm(local) : null;
+    if (localDraft && JSON.stringify(localDraft) !== PUB) {
+      const restore = confirm("Có bản nháp cục bộ chưa đồng bộ với máy chủ. Bạn muốn khôi phục bản nháp này không? Bấm Hủy để dùng dữ liệu máy chủ.");
+      if (restore) { D = clone(localDraft); toast("Đã khôi phục bản nháp cục bộ. Đang chờ đồng bộ lên máy chủ."); }
+      else { D = clone(pub); try { localStorage.removeItem(VTData.KEY); } catch(e) {} }
+    } else D = clone(pub);
+    render();
+  } catch (error) {
+    root.innerHTML = `<section class="page"><h2>Không tải được dữ liệu quản trị</h2><p class="ad-warn">${esc(error.message || "Lỗi kết nối Supabase.")}</p><button class="filter" onclick="location.reload()">Thử lại</button></section>`;
+  }
+}
+async function checkAdminSession(){
+  if(!window.vtSupabase){showLogin();return;}
+  const {data:{session}}=await window.vtSupabase.auth.getSession();
+  if(!session){showLogin();return;}
+  const {data:profile}=await window.vtSupabase.from("profiles").select("role,status").eq("id",session.user.id).maybeSingle();
+  if(profile?.role==="admin"&&profile?.status==="active") start(); else {await window.vtSupabase.auth.signOut();showLogin();}
+}
+
+/* ---------- Giao diện ---------- */
+const bar = (title, btn) => `<div class="ad-bar"><h2>${title}</h2>${btn || ""}</div>`;
+const inp = (l, i, k, ph, v) => `<input class="field" placeholder="${ph}" data-l="${l}" data-i="${i}" data-k="${k}" value="${esc(v)}">`;
+const acts = (l, i, play) => `<div class="ad-act">${play ? `<button data-a="play" data-l="${l}" data-i="${i}">▶</button>` : ""}
+  <button data-a="up" data-l="${l}" data-i="${i}">▲</button><button data-a="down" data-l="${l}" data-i="${i}">▼</button>
+  <button data-a="del" data-l="${l}" data-i="${i}">Xóa</button></div>`;
+
+const views = {
+  overview() {
+    const ch = D.stories.reduce((n, s) => n + (s.chapters || []).length, 0);
+    const miss = D.stories.reduce((n, s) => n + (s.chapters || []).filter(c => !c.src).length, 0);
+    return `${bar("Tổng quan")}
+      <div class="ad-stats">
+        <div><b>${D.stories.length}</b><span>Truyện</span></div><div><b>${ch}</b><span>Chương</span></div>
+        <div><b>${D.music.length}</b><span>Nhạc nền</span></div><div><b>${D.posts.length}</b><span>Bài đăng</span></div>
+      </div>
+      ${miss ? `<p class="ad-warn">⚠ ${miss} chương chưa có link audio.</p>` : ""}
+      <div class="ad-box"><h3>Đồng bộ trực tuyến</h3><ol class="ad-guide">
+        <li>Thêm hoặc sửa truyện, chương, nhạc nền và bài đăng ngay trong Admin.</li>
+        <li>Dữ liệu tự lưu vào Supabase sau khi bạn ngừng nhập.</li>
+        <li>Website người dùng đọc dữ liệu từ cùng cơ sở dữ liệu.</li>
+        <li>Không cần tải data.json lên GitHub mỗi lần cập nhật.</li></ol>
+        ${cfg.PREVIEW_URL ? `<a class="gold-btn ad-link" href="${esc(cfg.PREVIEW_URL)}" target="_blank" rel="noopener">Xem thử bản nháp như người dùng</a>` : ""}
+      </div>`;
+  },
+  stories() {
+    if (W) return storyForm();
+    return bar(`Truyện (${D.stories.length})`, `<button class="gold-btn" data-a="story-new">+ Thêm truyện</button>`) +
+      (D.stories.length ? D.stories.map((s, i) => `<div class="ad-row"><div><strong>${esc(s.title)}</strong>
+        <small>${esc(s.author || "—")} · ${esc(s.genre || "—")} · ${(s.chapters || []).length} chương</small></div>
+        <div class="ad-act"><button data-a="story-edit" data-i="${i}">Sửa</button><button data-a="del" data-l="stories" data-i="${i}">Xóa</button></div></div>`).join("")
+        : `<div class="empty">Chưa có truyện. Bấm "+ Thêm truyện".</div>`);
+  },
+  music() {
+    return bar(`Nhạc nền (${D.music.length})`, `<button class="gold-btn" data-a="music-add">+ Thêm bài bằng link</button>`) +
+      `<div class="ad-upload"><strong>Tải nhiều file nhạc cùng lúc</strong><span class="ad-note">Chọn nhiều file MP3, M4A, AAC, OGG, WAV, WEBM hoặc FLAC. Tên file sẽ được dùng làm tên bài; có thể sửa lại sau khi tải.</span><input class="field" type="file" multiple accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/webm,audio/flac,.mp3,.m4a,.aac,.ogg,.opus,.wav,.webm,.flac" data-upload-music-batch></div>` +
+      (D.music.length ? D.music.map((m, i) => `<div class="ad-item">${inp("music", i, "title", "Tên bài hát", m.title)}
+        ${inp("music", i, "artist", "Ca sĩ / nhạc sĩ", m.artist)}${inp("music", i, "src", "Link audio hoặc URL công khai", m.src)}
+        <input class="field" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/webm,audio/flac,.mp3,.m4a,.aac,.ogg,.opus,.wav,.webm,.flac" data-upload-music="${i}">
+        ${acts("music", i, true)}</div>`).join("")
+        : `<div class="empty">Chưa có bài nhạc nền. Bạn có thể tải nhiều file cùng lúc ở trên.</div>`);
+  },
+  posts() {
+    return bar(`Bài đăng (${D.posts.length})`, `<button class="gold-btn" data-a="post-add">+ Tạo bài đăng</button>`) +
+      `<p class="ad-note">Bài mới được lưu ở trạng thái NHÁP và chưa hiện ra trang chủ. Bấm “Đăng công khai” sau khi đã kiểm tra tiêu đề và nội dung. Trang chủ chỉ hiển thị tối đa 5 bài đã đăng.</p>` +
+      (D.posts.length ? D.posts.map((p, i) => ({ p, i })).reverse().map(({ p, i }) => `<div class="ad-item">
+        <div class="ad-bar"><strong>${esc(p.title || "Bài chưa có tiêu đề")}</strong><span class="ad-status ${p.published === false ? "draft" : "published"}">${p.published === false ? "BẢN NHÁP" : "ĐÃ ĐĂNG"}</span></div>
+        ${inp("posts", i, "title", "Tiêu đề bài đăng", p.title)}
+        <textarea class="field" rows="5" maxlength="5000" placeholder="Nội dung bài đăng (hỗ trợ xuống dòng)" data-l="posts" data-i="${i}" data-k="body">${esc(p.body)}</textarea>
+        <div class="ad-act"><small>${p.published === false ? "Chưa đăng công khai" : "Ngày đăng: " + new Date(p.date || Date.now()).toLocaleDateString("vi-VN")}</small>
+        <button data-a="post-toggle" data-i="${i}">${p.published === false ? "Đăng công khai" : "Ẩn bài"}</button>
+        <button data-a="del" data-l="posts" data-i="${i}">Xóa</button></div></div>`).join("")
+        : `<div class="empty">Chưa có bài đăng. Bấm “Tạo bài đăng” để bắt đầu.</div>`);
+  },
+  users() {
+    return `${bar("Tài khoản người dùng")}<div id="userAdminList" class="ad-box"><p class="ad-note">Đang tải danh sách tài khoản...</p></div>`;
+  },
+  data() {
+    return `${bar("Dữ liệu")}
+      <div class="ad-box"><h3>Xuất để đưa lên web</h3>
+        <div class="ad-bar"><button class="gold-btn" data-a="export">Tải data.json</button><button class="filter" data-a="copy">Sao chép JSON</button></div>
+        <textarea class="field mono" id="jsonBox" rows="7" readonly>${esc(JSON.stringify(D, null, 2))}</textarea></div>
+      <div class="ad-box"><h3>Nhập dữ liệu</h3>
+        <input type="file" id="imp" accept=".json,application/json">
+        <textarea class="field mono" id="impText" rows="4" placeholder="Hoặc dán nội dung JSON vào đây"></textarea>
+        <button class="filter" data-a="import-text">Nhập từ ô trên</button></div>
+      <div class="ad-box"><h3>Khôi phục</h3>
+        <button class="danger-btn" data-a="reset">Bỏ bản nháp, quay về bản đã đăng</button></div>`;
+  }
+};
+function storyForm() {
+  const s = W;
+  return `${bar(wi < 0 ? "Thêm truyện" : "Sửa truyện")}
+    <label>Tên truyện<input class="field" data-w="title" value="${esc(s.title)}"></label>
+    <label>Tác giả<input class="field" data-w="author" value="${esc(s.author)}"></label>
+    <label>Thể loại<select class="field" data-w="genre">${GENRES.map(g => `<option ${g === s.genre ? "selected" : ""}>${g}</option>`).join("")}</select></label>
+    <label>Ảnh bìa (URL)<input class="field" data-w="cover" value="${esc(s.cover || "")}" placeholder="Dán link ảnh bìa (không bắt buộc)"></label>
+    <label>Tải ảnh bìa<input class="field" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" data-upload-cover></label>
+    <label>Mô tả<textarea class="field" rows="4" maxlength="3000" data-w="description" placeholder="Tóm tắt nội dung truyện">${esc(s.description)}</textarea></label>
+    <h3>Chương truyện & âm thanh</h3>
+    <div class="ad-upload"><strong>Tải nhiều chương audio một lần</strong><span class="ad-note">Chọn nhiều file audio theo thứ tự tên file (01, 02, 03...). Hệ thống tự tạo chương từ tên file; sau đó bạn có thể sửa tên và dán nội dung chữ từng chương. Tối đa 50 MB mỗi file.</span><input class="field" type="file" multiple accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/webm,audio/flac,.mp3,.m4a,.aac,.ogg,.opus,.wav,.webm,.flac" data-upload-chapters></div>
+    ${s.chapters.map((c, i) => `<div class="ad-ch"><b>${i + 1}</b>
+      <input class="field" placeholder="Tên chương" data-c="${i}" data-k="title" value="${esc(c.title)}">
+      <input class="field" placeholder="Link audio (hoặc tải file bên dưới)" data-c="${i}" data-k="src" value="${esc(c.src)}">
+      <input class="field" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/webm,audio/flac,.mp3,.m4a,.aac,.ogg,.opus,.wav,.webm,.flac" data-upload-chapter="${i}">
+      <textarea class="field" rows="5" maxlength="50000" placeholder="Nội dung chữ chương (để người đọc đọc trực tiếp)" data-c="${i}" data-k="text">${esc(c.text)}</textarea>
+      <div class="ad-act"><button data-a="ch-up" data-i="${i}">▲</button><button data-a="ch-down" data-i="${i}">▼</button><button data-a="ch-del" data-i="${i}">✕ Xóa chương</button></div></div>`).join("")}
+    <button class="filter" data-a="ch-add">+ Thêm chương thủ công</button>
+    <div class="ad-bar"><button class="gold-btn" data-a="story-save">Lưu truyện</button><button class="filter" data-a="story-cancel">Hủy</button></div>`;
+}
+function render() {
+  const tabs = [["overview", "Tổng quan"], ["stories", "Truyện"], ["music", "Nhạc nền"], ["posts", "Bài đăng"], ["users", "Người dùng"], ["comments", "Bình luận"], ["inbox", "Hộp thư"], ["events", "Sự kiện"], ["asuser", "Trang người dùng"], ["data", "Dữ liệu"]];
+  root.innerHTML = `<header class="ad-head"><strong>VTIZEN <span>ADMIN</span></strong><span id="chip" class="chip"></span>
+    <button class="text-btn" data-a="logout">Đăng xuất</button></header>
+    <nav class="ad-tabs">${tabs.map(([k, l]) => `<button class="filter ${tab === k ? "active" : ""}" data-tab="${k}">${l}</button>`).join("")}</nav>
+    <main class="ad-main">${views[tab]()}</main>`;
+  chip();
+  if (tab === "users") loadAdminUsers(); if (tab === "comments") loadAdminComments(); if (tab === "inbox") loadInbox();
+}
+async function loadAdminUsers(){
+  const box=$("userAdminList"); if(!box||!window.vtSupabase)return;
+  const {data,error}=await window.vtSupabase.from("profiles").select("id,email,display_name,role,status,created_at").order("created_at",{ascending:false}).limit(200);
+  if(error){box.innerHTML=`<p class="ad-warn">Không tải được danh sách: ${esc(error.message)}</p>`;return;}
+  box.innerHTML=data?.length?data.map(u=>`<div class="ad-row"><div><strong>${esc(u.display_name||"Người dùng")}</strong><small>${esc(u.email||"")} · ${new Date(u.created_at).toLocaleDateString("vi-VN")}</small></div><div class="ad-act"><span class="chip">${esc(u.role)} · ${esc(u.status)}</span>${u.role !== "admin" ? `<button data-user-toggle="${u.id}" data-status="${esc(u.status)}">${u.status === "active" ? "Tạm khóa" : "Kích hoạt"}</button>` : `<span class="ad-note">Admin</span>`}</div></div>`).join(""):`<div class="empty">Chưa có tài khoản.</div>`;
+}
+
+/* ---------- Upload tiện dụng + kiểm tra file ---------- */
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const MIME_BY_EXT = {
+  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
+  mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac",
+  ogg: "audio/ogg", oga: "audio/ogg", opus: "audio/ogg", wav: "audio/wav",
+  webm: "audio/webm", flac: "audio/flac"
+};
+function extOf(file) { return String(file.name || "").split(".").pop().toLowerCase(); }
+function titleFromFile(file) {
+  return String(file.name || "Chương mới").replace(/\.[^.]+$/, "").replace(/^\s*\d+[\s._-]*/, "").replace(/[_]+/g, " ").trim() || "Chương mới";
+}
+async function uploadToStorage(file, kind) {
+  if (!window.vtSupabase) throw new Error("Chưa kết nối Supabase.");
+  if (!file || !file.size) throw new Error("File rỗng hoặc không hợp lệ.");
+  if (file.size > MAX_FILE_BYTES) throw new Error("File vượt quá 50 MB. Hãy nén hoặc chia nhỏ file.");
+  const ext = extOf(file), expected = kind === "image" ? ["jpg", "jpeg", "png", "webp"] : ["mp3", "m4a", "mp4", "aac", "ogg", "oga", "opus", "wav", "webm", "flac"];
+  if (!expected.includes(ext)) throw new Error(kind === "image" ? "Ảnh chỉ hỗ trợ JPG, PNG hoặc WEBP." : "Audio chỉ hỗ trợ MP3, M4A, AAC, OGG, WAV, WEBM hoặc FLAC.");
+  const contentType = MIME_BY_EXT[ext];
+  const accepted = kind === "image" ? contentType.startsWith("image/") : contentType.startsWith("audio/");
+  if (!accepted) throw new Error("Định dạng file không được hỗ trợ.");
+  const { data: { user }, error: authError } = await window.vtSupabase.auth.getUser();
+  if (authError || !user) throw new Error("Phiên Admin đã hết hạn. Hãy đăng nhập lại.");
+  const safe = String(file.name || "file").normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-90) || `upload.${ext}`;
+  const path = `${user.id}/${kind}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safe}`;
+
+  // Supabase recommends resumable TUS uploads for files larger than 6 MiB.
+  if (file.size > 6 * 1024 * 1024) {
+    if (!window.tus?.Upload) throw new Error("Thiếu thư viện tải tiếp tục (TUS). Hãy kiểm tra kết nối CDN rồi tải lại trang.");
+    const { data: sessionData, error: sessionError } = await window.vtSupabase.auth.getSession();
+    const session = sessionData?.session;
+    if (sessionError || !session?.access_token) throw new Error("Không lấy được phiên đăng nhập để tải file.");
+    let projectRef = "";
+    try { projectRef = new URL(window.VT_CONFIG.SUPABASE_URL).hostname.split(".")[0]; } catch (_) {}
+    if (!projectRef) throw new Error("SUPABASE_URL không hợp lệ để tải audio dung lượng lớn.");
+    await new Promise((resolve, reject) => {
+      const upload = new window.tus.Upload(file, {
+        endpoint: `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`,
+        retryDelays: [0, 3000, 5000, 10000, 20000],
+        headers: {
+          authorization: `Bearer ${session.access_token}`,
+          apikey: window.VT_CONFIG.SUPABASE_ANON_KEY,
+          "x-upsert": "false"
+        },
+        uploadDataDuringCreation: true,
+        removeFingerprintOnSuccess: true,
+        chunkSize: 6 * 1024 * 1024,
+        metadata: {
+          bucketName: "vtizen-media",
+          objectName: path,
+          contentType,
+          cacheControl: "3600"
+        },
+        onError: reject,
+        onProgress: (uploaded, total) => {
+          const percent = total ? Math.round(uploaded / total * 100) : 0;
+          toast(`Đang tải ${file.name}: ${percent}%`);
+        },
+        onSuccess: resolve
+      });
+      upload.start();
+    });
+  } else {
+    const { error } = await window.vtSupabase.storage.from("vtizen-media").upload(path, file, {
+      cacheControl: "3600", upsert: false, contentType
+    });
+    if (error) throw new Error(error.message || "Không tải được file lên Storage.");
+  }
+  const { data } = window.vtSupabase.storage.from("vtizen-media").getPublicUrl(path);
+  if (!data?.publicUrl) throw new Error("Đã tải file nhưng không tạo được URL công khai.");
+  return data.publicUrl;
+}
+async function uploadBatch(files, kind) {
+  const chosen = [...files].sort((a, b) => a.name.localeCompare(b.name, "vi", { numeric: true, sensitivity: "base" }));
+  if (!chosen.length) return;
+  const target = kind === "chapters" ? W?.chapters : D?.music;
+  if (!target) return toast("Hãy mở biểu mẫu truyện trước khi tải chương.");
+  const urls = [];
+  let failedAt = -1, failure = null;
+  for (let i = 0; i < chosen.length; i++) {
+    try {
+      toast(`Đang tải ${i + 1}/${chosen.length}: ${chosen[i].name}`);
+      urls.push(await uploadToStorage(chosen[i], "audio"));
+    } catch (error) {
+      failedAt = i; failure = error; break;
+    }
+  }
+  if (kind === "chapters") {
+    chosen.slice(0, urls.length).forEach((file, i) => W.chapters.push({ title: titleFromFile(file), src: urls[i], text: "" }));
+    render();
+    if (failedAt < 0) toast(`Đã tải ${urls.length} chương. Kiểm tra tên chương rồi bấm “Lưu truyện”.`);
+    else toast(`Đã tải ${urls.length}/${chosen.length} file. Các file đã tải được giữ lại; lỗi tại ${chosen[failedAt].name}: ${failure?.message || "Không rõ nguyên nhân"}`);
+  } else {
+    chosen.slice(0, urls.length).forEach((file, i) => D.music.push({ title: titleFromFile(file), artist: "", src: urls[i] }));
+    persist(); render();
+    if (failedAt < 0) toast(`Đã thêm ${urls.length} bài nhạc nền.`);
+    else toast(`Đã thêm ${urls.length}/${chosen.length} bài. Các file đã tải được giữ lại; lỗi tại ${chosen[failedAt].name}: ${failure?.message || "Không rõ nguyên nhân"}`);
+  }
+}
+/* ---------- Hành động ---------- */
+function arm(t, msg, fn) {
+  if (t.dataset.armed) return fn();
+  t.dataset.armed = 1; const old = t.textContent; t.textContent = msg;
+  setTimeout(() => { t.textContent = old; delete t.dataset.armed; }, 2500);
+}
+function importJSON(text) {
+  try { D = norm(JSON.parse(text)); persist(); render(); toast("Đã nhập dữ liệu."); }
+  catch (e) { toast("JSON không hợp lệ."); }
+}
+const A = {
+  async logout() { pv.pause(); if(window.vtSupabase) await window.vtSupabase.auth.signOut(); if (window.vtShowUser) return location.reload(); showLogin(); },
+  "story-new"() { W = { id: uid("s"), title: "", author: "", genre: GENRES[0], description: "", chapters: [{ title: "", src: "" }] }; wi = -1; render(); },
+  "story-edit"(t, i) { W = clone(D.stories[i]); W.chapters ||= []; W.genre ||= GENRES[0]; wi = i; render(); },
+  "story-cancel"() { W = null; render(); },
+  "story-save"() {
+    if (!W.title.trim()) return toast("Nhập tên truyện.");
+    W.title = W.title.trim();
+    W.chapters = W.chapters.filter(c => c.title.trim() || c.src.trim() || (c.text || "").trim())
+      .map((c, k) => ({ title: c.title.trim() || "Chương " + (k + 1), src: c.src.trim(), text: (c.text || "").trim() }));
+    wi < 0 ? D.stories.push(W) : (D.stories[wi] = W);
+    W = null; persist(); render(); toast("Đã lưu truyện.");
+  },
+  "ch-add"() { W.chapters.push({ title: "", src: "" }); render(); },
+  "ch-del"(t, i) { W.chapters.splice(i, 1); render(); },
+  "ch-up"(t, i) { mv(W.chapters, i, -1); render(); },
+  "ch-down"(t, i) { mv(W.chapters, i, 1); render(); },
+  "music-add"() { D.music.push({ title: "", artist: "", src: "" }); persist(); render(); },
+  "post-add"() { D.posts.push({ id: uid("p"), title: "", body: "", date: Date.now(), published: false }); persist(); render(); toast("Đã tạo bản nháp. Bài chưa hiển thị với người đọc."); },
+  "post-toggle"(t, i) {
+    const p = D.posts[i]; if (!p) return;
+    if (p.published === false) {
+      if (!String(p.title || "").trim() || !String(p.body || "").trim()) return toast("Cần nhập đủ tiêu đề và nội dung trước khi đăng.");
+      p.published = true; p.date = Date.now();
+      persist(); render(); toast("Đã đăng công khai bài viết.");
+    } else {
+      p.published = false; persist(); render(); toast("Đã ẩn bài viết khỏi trang chủ.");
+    }
+  },
+  up(t, i, l) { mv(D[l], i, -1); persist(); render(); },
+  down(t, i, l) { mv(D[l], i, 1); persist(); render(); },
+  del(t, i, l) { arm(t, "Chắc chắn?", () => { D[l].splice(i, 1); persist(); render(); toast("Đã xóa."); }); },
+  play(t, i, l) {
+    const src = D[l][i].src; if (!src) return toast("Chưa có link.");
+    if (!pv.paused && pv.src === new URL(src, location.href).href) return pv.pause();
+    pv.src = src; pv.play().catch(() => toast("Không phát được link này."));
+  },
+  export() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: "application/json" }));
+    a.download = "data.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("Đã tạo data.json. Nếu không tải được, dùng nút Sao chép JSON.");
+  },
+  copy() {
+    const box = $("jsonBox"); box.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(box.value) : Promise.reject())
+      .then(() => toast("Đã sao chép."), () => { try { document.execCommand("copy"); toast("Đã sao chép."); } catch (e) { toast("Hãy chọn và sao chép thủ công."); } });
+  },
+  "import-text"() { importJSON($("impText").value); },
+  async hash() {
+    const v = $("np").value;
+    if (v.length < 8) return toast("Mật khẩu tối thiểu 8 ký tự.");
+    $("hashOut").value = await sha(v);
+  },
+  reset(t) { arm(t, "Bấm lại để xác nhận", async () => { localStorage.removeItem(VTData.KEY); await start(); toast("Đã quay về bản đã đăng."); }); }
+};
+root.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-a]"); if (!t) return;
+  if (t.dataset.tab === "asuser" && window.vtShowUser) return window.vtShowUser();
+  if (t.dataset.tab) { tab = t.dataset.tab; W = null; return render(); }
+  A[t.dataset.a]?.(t, Number(t.dataset.i), t.dataset.l);
+});
+root.addEventListener("input", e => {
+  const d = e.target.dataset;
+  if (d.w) W[d.w] = e.target.value;
+  else if (d.c) W.chapters[+d.c][d.k] = e.target.value;
+  else if (d.l) { D[d.l][+d.i][d.k] = e.target.value; persist(); }
+});
+root.addEventListener("change", async e => {
+  const target = e.target, file = target.files?.[0];
+  if (target.id === "imp" && file) { file.text().then(importJSON); return; }
+  if (target.hasAttribute("data-upload-chapters")) { await uploadBatch(target.files, "chapters"); target.value = ""; return; }
+  if (target.hasAttribute("data-upload-music-batch")) { await uploadBatch(target.files, "music"); target.value = ""; return; }
+  if (!file || !(target.hasAttribute("data-upload-cover") || target.hasAttribute("data-upload-chapter") || target.hasAttribute("data-upload-music"))) return;
+  target.disabled = true;
+  try {
+    const url = await uploadToStorage(file, target.hasAttribute("data-upload-cover") ? "image" : "audio");
+    if (target.hasAttribute("data-upload-cover")) { W.cover = url; render(); }
+    else if (target.hasAttribute("data-upload-chapter")) { const i = Number(target.dataset.uploadChapter); if (!W?.chapters?.[i]) throw new Error("Chương không còn tồn tại. Hãy mở lại biểu mẫu."); W.chapters[i].src = url; render(); }
+    else if (target.hasAttribute("data-upload-music")) { const i = Number(target.dataset.uploadMusic); if (!D.music[i]) throw new Error("Bài nhạc không còn tồn tại."); D.music[i].src = url; persist(); render(); }
+    toast("Đã tải file lên kho VTizen.");
+  } catch (error) { toast("Tải file thất bại: " + error.message); target.disabled = false; }
+});
+
+/* ---------- Mở rộng: bình luận, hộp thư, sự kiện, xem như người dùng ---------- */
+const PRESET = {
+  noel: { name: "Noel", banner: "🎄 Chúc mừng Giáng sinh!", emojis: "❄❅🎄", color: "#ff6b6b", effect: "fall", count: 16 },
+  tet: { name: "Tết", banner: "🧧 Chúc mừng năm mới!", emojis: "🌸🧧✨", color: "#ffd23f", effect: "fall", count: 16 },
+  halloween: { name: "Halloween", banner: "🎃 Happy Halloween!", emojis: "🎃🦇👻", color: "#ff8c1a", effect: "fall", count: 16 },
+  custom: { name: "Sự kiện mới", banner: "", emojis: "✨", color: "#d9b66f", effect: "twinkle", count: 20 }
+};
+const frame = (q, id) => `<iframe id="${id}" src="./index.html${q}" onload="vtSync(this)" style="width:100%;height:72vh;border:1px solid var(--border);border-radius:8px;background:var(--bg)"></iframe>`;
+window.vtSync = f => { try { f.contentWindow.__vtApplyEvent?.(D); } catch (e) {} };
+const syncFrames = () => { window.__vtApplyEvent?.(D); document.querySelectorAll("iframe").forEach(window.vtSync); };
+const evI = (i, k, l, v, t = "text") => `<label>${l}<input class="field" type="${t}" data-evi="${i}" data-evk="${k}" value="${esc(v ?? "")}"></label>`;
+views.events = () => { D.events ||= [];
+  return `${bar("Sự kiện & hiệu ứng")}<div class="ad-box"><p class="ad-note">Thêm bao nhiêu sự kiện tùy ý. Hệ thống dùng sự kiện <b>đầu tiên</b> đang bật và nằm trong khoảng ngày (bỏ trống ngày = luôn chạy). Biểu tượng hiệu ứng: gõ hoặc dán nhiều emoji liền nhau. Mọi thay đổi hiện ngay ở khung xem trước bên dưới.</p>
+  <div class="ad-act">${Object.keys(PRESET).map(k => `<button class="filter" data-evadd="${k}">+ ${PRESET[k].name}</button>`).join("")}</div></div>
+  ${D.events.length ? D.events.map((e, i) => `<div class="ad-item"><label><input type="checkbox" data-evi="${i}" data-evk="enabled" ${e.enabled !== false ? "checked" : ""}> Đang bật</label>
+   ${evI(i, "name", "Tên sự kiện", e.name)}${evI(i, "banner", "Dòng chúc mừng trên đầu trang", e.banner)}${evI(i, "emojis", "Biểu tượng hiệu ứng (vd 🎄❄🎁)", e.emojis)}
+   ${evI(i, "color", "Màu chủ đạo", e.color || "#d9b66f", "color")}
+   <label>Kiểu hiệu ứng<select class="field" data-evi="${i}" data-evk="effect">${[["fall", "Rơi xuống"], ["rise", "Bay lên"], ["twinkle", "Nhấp nháy"]].map(([k, l]) => `<option value="${k}" ${e.effect === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+   ${evI(i, "count", "Số lượng biểu tượng (0–60)", e.count ?? 16, "number")}${evI(i, "from", "Từ ngày", e.from, "date")}${evI(i, "to", "Đến ngày", e.to, "date")}
+   <div class="ad-act"><button data-evup="${i}">▲</button><button data-evdown="${i}">▼</button><button data-evdel="${i}">Xóa</button></div></div>`).join("") : `<div class="empty">Chưa có sự kiện. Bấm một nút "+" ở trên.</div>`}
+  <p class="ad-note">Hiệu ứng áp dụng trực tiếp lên trang này ngay khi bạn sửa (xem dòng chúc mừng và biểu tượng bay). Bấm tab "Trang người dùng" để xem toàn trang.</p>`; };
+views.asuser = () => `${bar("Trang người dùng")}<p class="ad-note">Phần trang người dùng nằm ngay trong Admin, dùng chung tài khoản Admin: bình luận, thả tim, trả lời, xem xếp hạng, tạo playlist, gửi liên hệ như người dùng thật.</p>
+  <div class="ad-act">${[["home", "Trang chủ"], ["rank", "Xếp hạng"], ["playlists", "Playlist"], ["contact", "Liên hệ"], ["favorite", "Yêu thích"], ["account", "Tài khoản"]].map(([k, l]) => `<button class="filter" data-go="${k}">${l}</button>`).join("")}</div>
+  <select class="field" id="goStory"><option value="">Mở một truyện để xem và bình luận...</option>${D.stories.map(s => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("")}</select>${frame("", "userFrame")}`;
+views.comments = () => `${bar("Bình luận mới nhất")}<div id="cmList" class="ad-box"><p class="ad-note">Đang tải...</p></div>`;
+views.inbox = () => `${bar("Hộp thư người dùng")}<div id="inboxList" class="ad-box"><p class="ad-note">Đang tải...</p></div>`;
+async function loadAdminComments() { const b = $("cmList"); if (!b || !window.vtSupabase) return;
+  const { data, error } = await window.vtSupabase.from("comments").select("id,story_id,display_name,body,parent_id,created_at").order("created_at", { ascending: false }).limit(100);
+  if (error) return b.innerHTML = `<p class="ad-warn">${esc(error.message)}</p>`;
+  const name = id => D.stories.find(s => s.id === id)?.title || id;
+  b.innerHTML = data.length ? data.map(c => `<div class="ad-row"><div><strong>${esc(c.display_name)}</strong> <small>${c.parent_id ? "(trả lời) " : ""}· ${esc(name(c.story_id))} · ${new Date(c.created_at).toLocaleString("vi-VN")}</small><p>${esc(c.body)}</p></div><div class="ad-act"><button data-admin-delcm="${c.id}">Xóa</button></div></div>`).join("") : `<div class="empty">Chưa có bình luận.</div>`; }
+async function loadInbox() { const b = $("inboxList"); if (!b || !window.vtSupabase) return;
+  const { data, error } = await window.vtSupabase.from("messages").select("*").order("created_at", { ascending: false }).limit(100);
+  if (error) return b.innerHTML = `<p class="ad-warn">${esc(error.message)}</p>`;
+  b.innerHTML = data.length ? data.map(m => `<div class="ad-item"><strong>${esc(m.subject)}</strong> <small>${esc(m.name)} · ${esc(m.email)} · ${m.status === "done" ? "Đã trả lời" : "MỚI"}</small><p>${esc(m.body)}</p>
+   <textarea class="field" rows="2" id="mr-${m.id}" placeholder="Trả lời (người dùng đã đăng nhập sẽ thấy ở mục Liên hệ)">${esc(m.admin_reply || "")}</textarea><button class="filter" data-mreply="${m.id}">Lưu trả lời</button></div>`).join("") : `<div class="empty">Hộp thư trống.</div>`; }
+const evHandle = e => { const d = e.target.dataset; if (d.evk === undefined) return; D.events[+d.evi][d.evk] = e.target.type === "checkbox" ? e.target.checked : e.target.value; persist(); syncFrames(); };
+root.addEventListener("input", evHandle); root.addEventListener("change", e => { evHandle(e); if (e.target.id === "goStory" && e.target.value) $("userFrame").contentWindow.openStory?.(e.target.value); });
+root.addEventListener("click", e => { const t = e.target.closest("[data-evadd],[data-evdel],[data-evup],[data-evdown],[data-go]"); if (!t) return; const d = t.dataset;
+  if (d.evadd) D.events.push({ ...PRESET[d.evadd], enabled: true, from: "", to: "" });
+  else if (d.evdel !== undefined) { if (!t.dataset.armed) { t.dataset.armed = 1; t.textContent = "Chắc chắn?"; return; } D.events.splice(+d.evdel, 1); }
+  else if (d.evup !== undefined) mv(D.events, +d.evup, -1); else if (d.evdown !== undefined) mv(D.events, +d.evdown, 1);
+  else if (d.go) { $("userFrame").contentWindow.navigate?.(d.go); return; }
+  persist(); render(); });
+root.addEventListener("click", async e => {
+  const t = e.target.closest("[data-user-toggle]"); if (!t || !window.vtSupabase) return;
+  const nextStatus = t.dataset.status === "active" ? "suspended" : "active";
+  if (!confirm(nextStatus === "suspended" ? "Tạm khóa tài khoản này?" : "Kích hoạt lại tài khoản này?")) return;
+  t.disabled = true;
+  const { error } = await window.vtSupabase.from("profiles").update({ status: nextStatus }).eq("id", t.dataset.userToggle);
+  if (error) toast("Không cập nhật được trạng thái: " + error.message);
+  else toast(nextStatus === "suspended" ? "Đã tạm khóa tài khoản." : "Đã kích hoạt tài khoản.");
+  loadAdminUsers();
+});
+root.addEventListener("click", async e => { const t = e.target.closest("[data-admin-delcm],[data-mreply]"); if (!t || !window.vtSupabase) return;
+  if (t.dataset.adminDelcm) { if (!confirm("Xóa bình luận này?")) return; await window.vtSupabase.from("comments").delete().eq("id", t.dataset.adminDelcm); loadAdminComments(); }
+  if (t.dataset.mreply) { const r = $("mr-" + t.dataset.mreply).value.trim(); const { error } = await window.vtSupabase.from("messages").update({ admin_reply: r, status: r ? "done" : "new" }).eq("id", t.dataset.mreply); toast(error ? "Lưu thất bại." : "Đã lưu trả lời."); loadInbox(); } });
+
+window.vtAdmin = { ready: () => !!D, goto(t) { tab = t; W = null; render(); },
+  editStory(id) { const i = D.stories.findIndex(x => x.id === id); if (i < 0) return toast("Truyện chưa có trong dữ liệu quản trị."); tab = "stories"; A["story-edit"](null, i); } };
+checkAdminSession();
+})();
+</script></body></html>

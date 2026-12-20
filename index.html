@@ -1,0 +1,1005 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VTizen Audio</title>
+<meta name="claude:search" content="Trang người dùng của ứng dụng nghe truyện audio VTizen Audio: thư viện truyện, tìm kiếm, tài khoản, yêu thích, lịch sử, trình phát audio, nhạc nền và thông báo. Giao diện tối vàng.">
+<style>:root{--bg:#090909;--surface:#121212;--surface2:#1b1b1b;--text:#f5f2ea;--muted:#929292;--gold:#d9b66f;--border:#292929;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;transition:.25s}
+body.light{--bg:#f5f1e8;--surface:#fff;--surface2:#eee9df;--text:#242424;--muted:#777;--gold:#96733b;--border:#ddd5c7}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{max-width:1200px;margin:auto;min-height:100vh}
+.header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10}
+.logo{font-size:19px;font-weight:900;letter-spacing:3px;color:var(--text);text-decoration:none}
+.logo span{color:var(--gold)}
+.icon-btn{background:none;border:0;font-size:25px;padding:8px}
+.hero{padding:100px 8% 90px;background:linear-gradient(120deg,var(--bg),var(--surface))}
+.eyebrow{font-size:10px;letter-spacing:4px;color:var(--gold);font-weight:bold}
+.hero h1{font-size:clamp(38px,7vw,76px);line-height:1.12;margin:20px 0}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--muted)}
+.gold-btn{background:var(--gold);color:#17130b;border:0;padding:13px 22px;border-radius:5px;font-weight:bold;margin-top:15px}
+.section{padding:35px 5%}
+.section-head{display:flex;justify-content:space-between;align-items:center}
+.section h2,.page h1{font-size:28px}
+.text-btn,.back-btn{border:0;background:none;color:var(--gold)}
+.story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px;margin-top:20px}
+.empty{grid-column:1/-1;text-align:center;padding:40px 15px;border:1px dashed var(--border);border-radius:8px;color:var(--muted)}
+.story-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;transition:.2s}
+.story-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.cover{aspect-ratio:3/4;background:var(--surface2);display:grid;place-items:center;color:var(--gold);font-size:38px;overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover}
+.story-card .card-info{padding:12px}
+.story-card h3{font-size:14px;margin:0 0 8px}
+.story-card p{font-size:12px;color:var(--muted);margin:0}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick-grid button{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;font-size:24px}
+.quick-grid span{display:block;font-size:12px;margin-top:10px}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:10px;letter-spacing:2px}
+.drawer{position:fixed;z-index:30;top:0;left:-310px;width:290px;height:100vh;background:var(--surface);padding:22px;transition:.3s;overflow:auto}
+.drawer.open{left:0}
+.drawer-head{display:flex;justify-content:space-between;margin-bottom:25px}
+.drawer>button:not(.icon-btn){display:block;width:100%;padding:15px;text-align:left;background:none;border:0;border-bottom:1px solid var(--border)}
+.shade{display:none;position:fixed;inset:0;background:#0009;z-index:20}
+.shade.show{display:block}
+.page{padding:35px 5%;min-height:70vh;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.field{display:block;width:100%;padding:14px;margin:15px 0;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);outline:none}
+.field:focus{border-color:var(--gold)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap}
+.filter{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:8px 13px;font-size:12px}
+.filter.active{background:var(--gold);color:#17130b}
+.story-cover-large{background:var(--surface2);padding:45px;text-align:center;border-radius:10px;color:var(--gold);font-size:55px;margin:20px 0}
+.story-description{color:var(--muted);line-height:1.8}
+.audio-section,.comment-section{margin-top:35px;padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.player{background:var(--surface2);padding:20px;border-radius:8px}
+.player-art{width:75px;height:75px;background:var(--bg);color:var(--gold);display:grid;place-items:center;font-size:35px;border-radius:8px;margin-bottom:15px}
+.player-meta span,.setting-card small{display:block;color:var(--muted);font-size:12px;margin-top:5px}
+.progress-line{display:flex;align-items:center;gap:10px;margin:20px 0;font-size:11px}
+.progress-line input{flex:1;min-width:0}
+input[type=range]{accent-color:var(--gold)}
+.player-controls{display:flex;justify-content:center;align-items:center;gap:30px}
+.player-controls button{background:none;border:0;font-size:22px}
+.player-controls .play-btn{background:var(--gold);color:#17130b;width:52px;height:52px;border-radius:50%}
+.audio-options{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px}
+.audio-options label{font-size:12px;display:flex;align-items:center;gap:8px}
+.audio-options select{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:6px}
+.auto-next{font-size:12px;display:block;margin-top:15px;color:var(--muted)}
+.chapter-list{display:grid;gap:8px;margin-top:15px}
+.chapter{background:var(--surface2);border:1px solid var(--border);padding:14px;border-radius:6px;text-align:left}
+.chapter.active{border-color:var(--gold);color:var(--gold)}
+.comment{padding:12px 0;border-bottom:1px solid var(--border)}
+.comment p{color:var(--muted);font-size:13px}
+.settings-list{display:grid;gap:10px;margin-top:25px}
+.setting-card{display:flex;align-items:center;gap:15px;width:100%;text-align:left;padding:17px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.setting-card>span{color:var(--gold);font-size:22px;width:30px}
+.setting-card div{flex:1}
+.setting-card b{color:var(--gold)}
+.setting-detail{margin-top:18px;padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.setting-detail label{display:block;margin:18px 0}
+.setting-detail input[type=range]{width:100%}
+.setting-detail select{background:var(--surface2);color:var(--text);padding:10px;border:1px solid var(--border)}
+.setting-detail button{padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:5px}
+.setting-detail button.selected{background:var(--gold);color:#17130b}
+.setting-detail p{color:var(--muted);font-size:13px;line-height:1.6}
+@media(max-width:600px){.hero{padding:75px 6%}.section{padding:25px 5%}.story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page{padding:25px 5%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* ===== HIỆU ỨNG LOAD + TÀI KHOẢN (dán cuối CSS) ===== */
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:22px;transition:opacity .5s,visibility .5s}
+#splash.hide{opacity:0;visibility:hidden}
+.splash-logo{font-size:26px;font-weight:900;letter-spacing:6px;animation:pulse 1.4s ease-in-out infinite}
+.splash-logo span{color:var(--gold)}
+.splash-bar{width:160px;height:2px;background:var(--border);overflow:hidden;border-radius:2px}
+.splash-bar i{display:block;width:40%;height:100%;background:var(--gold);animation:slide 1s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes pulse{50%{opacity:.5}}
+
+#topbar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);z-index:99;opacity:0;pointer-events:none;box-shadow:0 0 8px var(--gold)}
+
+.sk{background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:8px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.sk-line{height:10px;width:30%;margin-bottom:14px}
+.sk-title{height:30px;width:55%;margin-bottom:22px}
+.sk-card{aspect-ratio:3/4}
+.sk-cover{height:190px;margin:20px 0}
+.sk-block{height:90px;margin-top:16px}
+
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.story-card{animation:cardIn .4s both}
+.story-card:nth-child(2){animation-delay:.05s}.story-card:nth-child(3){animation-delay:.1s}
+.story-card:nth-child(4){animation-delay:.15s}.story-card:nth-child(5){animation-delay:.2s}
+.story-card:nth-child(n+6){animation-delay:.25s}
+
+.btn-load,.play-btn{position:relative}
+.btn-load.loading,.play-btn.loading{color:transparent!important;pointer-events:none}
+.btn-load.loading::after,.play-btn.loading::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border:2px solid #17130b44;border-top-color:#17130b;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--gold);color:#17130b;padding:11px 18px;border-radius:30px;font-size:13px;font-weight:bold;opacity:0;pointer-events:none;transition:.3s;z-index:101;max-width:90%}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+.user-chip{display:flex!important;align-items:center;gap:12px;margin-bottom:8px}
+.user-chip div{min-width:0}
+.user-chip strong{display:block;font-size:14px}
+.user-chip small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--gold);color:#17130b;display:grid;place-items:center;font-weight:900;flex:none}
+.avatar.big{width:68px;height:68px;font-size:26px}
+.auth{max-width:460px;margin:auto}
+.auth-tabs{display:flex;gap:8px;margin-top:18px}
+.auth-error{color:#e5736b;font-size:13px;min-height:18px;margin:0}
+.profile-card{display:flex;gap:18px;align-items:center;margin:22px 0;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.profile-card h2{margin:0 0 4px;font-size:20px}
+.profile-card p,.profile-card small{display:block;color:var(--muted);margin:0;font-size:13px}
+.acc-box{margin-top:16px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.acc-box h3{margin:0 0 4px}
+.danger-btn{background:none;border:1px solid #e5736b;color:#e5736b;padding:13px 22px;border-radius:5px;font-weight:bold;margin:15px 0 0 8px}
+.danger-btn.armed{background:#e5736b;color:#fff}
+.comment small{color:var(--muted);font-size:11px}
+
+/* ===== NHẠC NỀN ===== */
+#bgBtn{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--gold);font-size:20px;z-index:15;box-shadow:0 4px 14px #0006}
+#bgBtn.playing{background:var(--gold);color:#17130b;animation:bgPulse 1.8s ease-in-out infinite}
+@keyframes bgPulse{50%{box-shadow:0 0 0 9px #d9b66f33}}
+#bgPanel{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;z-index:16;opacity:0;visibility:hidden;transform:translateY(10px);transition:.25s}
+#bgPanel.open{opacity:1;visibility:visible;transform:none}
+.bg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bg-now b{display:block}
+.bg-now small{color:var(--muted)}
+.bg-ctrl{display:flex;justify-content:center;align-items:center;gap:26px;margin:14px 0}
+.bg-ctrl button{background:none;border:0;font-size:20px}
+.bg-ctrl .play-btn{background:var(--gold);color:#17130b;width:48px;height:48px;border-radius:50%}
+.bg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;margin:10px 0}
+.bg-row input{flex:1;min-width:0}
+.bg-row select{background:var(--surface2);color:var(--text);border:1px solid var(--border);padding:6px}
+.bg-list{display:grid;gap:6px;margin-top:10px}
+.bg-list .chapter{padding:10px;font-size:13px}
+
+/* ===== BÀI ĐĂNG / XEM TRƯỚC ===== */
+.post-list{display:grid;gap:12px;margin-top:16px}
+.post{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.post h3{margin:0 0 6px;font-size:16px}
+.post small{color:var(--muted)}
+.post p{color:var(--muted);line-height:1.7;white-space:pre-line;margin:8px 0 0;font-size:14px}
+.preview-bar{background:var(--gold);color:#17130b;text-align:center;font-size:12px;font-weight:bold;padding:6px}
+</style><script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/lib.es5/browser/index.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./supabase-config.js"></script></head><body><div class="app" id="app">
+  <header class="header">
+    <button class="icon-btn" id="menuBtn">☰</button>
+    <a class="logo" href="#" data-page="home">VTIZEN <span>AUDIO</span></a>
+    <button class="icon-btn" id="searchBtn">⌕</button>
+  </header>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head"><strong>VTIZEN AUDIO</strong><button class="icon-btn" id="closeMenu">×</button></div>
+    <button data-page="home">Trang chủ</button>
+    <button data-page="search">Tìm kiếm truyện</button>
+    <button data-page="hot">Truyện hot</button>
+    <button data-page="new">Truyện mới thêm</button>
+    <button data-page="favorite">Thư viện yêu thích</button>
+    <button data-page="history">Lịch sử đọc</button>
+    <button data-page="settings">Cài đặt</button>
+    <button data-page="about">Giới thiệu</button>
+  </aside>
+  <div class="shade" id="shade"></div>
+  <main id="main">
+    <section class="hero"><p class="eyebrow">VTIZEN AUDIO</p><h1>Thế giới truyện<br><span>qua từng thanh âm.</span></h1><p>Khám phá câu chuyện của riêng bạn.</p><button class="gold-btn" data-page="search">Khám phá thư viện</button></section>
+    <section class="section"><div class="section-head"><div><p class="eyebrow">DISCOVER</p><h2>Khám phá</h2></div><button class="text-btn" data-page="search">Xem tất cả →</button></div><div id="homeStories" class="story-grid"></div></section>
+  </main>
+  <footer>© VTIZEN AUDIO · YOUR STORY, YOUR SOUND</footer>
+</div>
+<template id="searchTemplate"><section class="page"><button class="back-btn" data-page="home">← Trang chủ</button><p class="eyebrow">LIBRARY</p><h1>Tìm kiếm truyện</h1>
+<input id="searchInput" class="field" placeholder="Tên truyện, tác giả, thể loại...">
+<div class="filter-row" id="genreFilters"><button class="filter active" data-genre="all">Tất cả</button><button class="filter" data-genre="Ngôn tình">Ngôn tình</button><button class="filter" data-genre="Đô thị">Đô thị</button><button class="filter" data-genre="Tiên hiệp">Tiên hiệp</button><button class="filter" data-genre="Huyền huyễn">Huyền huyễn</button><button class="filter" data-genre="Trọng sinh">Trọng sinh</button><button class="filter" data-genre="Trinh thám">Trinh thám</button></div>
+<select id="sortSelect" class="field"><option value="default">Sắp xếp mặc định</option><option value="new">Mới nhất</option><option value="favorite">Yêu thích nhiều</option></select>
+<div id="searchResults" class="story-grid"></div></section></template>
+<template id="detailTemplate"><section class="page" id="detailPage"><button class="back-btn" data-page="home">← Quay lại</button><div id="storyInfo"></div>
+<section class="audio-section"><p class="eyebrow">VTIZEN PLAYER</p><h2>Nghe truyện</h2><div class="player"><div class="player-art">♫</div>
+<div class="player-meta"><strong id="audioTitle">Chưa có chương</strong><span id="audioStatus">Chưa có Audio</span></div>
+<div class="progress-line"><span id="currentTime">00:00</span><input type="range" id="progress" min="0" max="100" value="0"><span id="duration">00:00</span></div>
+<div class="player-controls"><button id="prevChapter">|◀</button><button class="play-btn" id="playAudio">▶</button><button id="nextChapter">▶|</button></div>
+<div class="audio-options"><label>Tốc độ<select id="speedSelect"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
+<label>Âm lượng<input type="range" id="audioVolume" min="0" max="100" value="70"></label></div>
+<label class="auto-next"><input type="checkbox" id="autoNext" checked> Tự động chuyển chương</label></div>
+<h3>Danh sách chương</h3><div id="chapterList" class="chapter-list"></div></section>
+<section class="comment-section"><h2>Bình luận</h2><textarea id="commentInput" class="field" placeholder="Viết bình luận..."></textarea><button class="gold-btn" id="sendComment">Gửi bình luận</button><div id="commentList"></div></section></section></template>
+<template id="settingsTemplate"><section class="page"><button class="back-btn" data-page="home">← Trang chủ</button><p class="eyebrow">PREFERENCES</p><h1>Cài đặt</h1>
+<div class="settings-list">
+<button class="setting-card" data-setting="appearance"><span>◐</span><div><strong>Giao diện</strong><small>Sáng và tối</small></div><b>›</b></button>
+<button class="setting-card" data-setting="reading"><span>Aa</span><div><strong>Trải nghiệm đọc</strong><small>Cỡ chữ và khoảng cách dòng</small></div><b>›</b></button>
+<button class="setting-card" data-setting="audio"><span>♫</span><div><strong>Audio</strong><small>Tùy chọn trình phát</small></div><b>›</b></button>
+<button class="setting-card" data-setting="accessibility"><span>◎</span><div><strong>Trợ năng</strong><small>Chuyển động và hiển thị</small></div><b>›</b></button>
+<button class="setting-card" data-setting="data"><span>◷</span><div><strong>Lịch sử và dữ liệu</strong><small>Quản lý dữ liệu cá nhân</small></div><b>›</b></button>
+<button class="setting-card" data-setting="about"><span>ⓘ</span><div><strong>Thông tin ứng dụng</strong><small>Phiên bản và giới thiệu</small></div><b>›</b></button>
+</div><div id="settingDetail"></div></section></template>
+<audio id="audioElement"></audio>
+<script>window.VT_CONFIG=Object.assign({PREVIEW_URL:""},window.VT_CONFIG||{});const __T="data:audio/wav;base64,UklGRuRdAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YcBdAACAgICAgICBgYGBgYGBgYCAf35+fXx7e3t7e3t8fX5/gIGDhIWGh4eIh4eGhIOBf317eXh2dXV0dXV3eHp9f4KEh4mLjI2Ojo2LiYeEgX56d3RycG9ubm9xc3Z5fYGEiIyPkZOUlJOSj4yIhIB7d3JvbGpoaGhqbXB0eX6DiI2RlZiampqYlpKOiYN9d3JtaWVjYmJjZmpudHqAh42SmJyeoKCfnZmUjoiBenNsZ2JeXFxcX2JnbXR8g4uSmZ6ipaampKCblY6GfnVtZmBbWFZWV1tgZm52f4iQmKClqaysq6ijnZWMg3lwZ19ZVFFPUFNYXmZveYONl5+nrbCysrCrpZ2Uin90amBYUU1KSkxQVl5ncn2Ik56nrrS3uLezrqackYZ6bmNZUEpGRERITVVeaXWCjpqlr7a7vr67tq+lmo6BdGdbUUhCPz5ARExVYG16iJWhrLW8wMLBvbatopaJe25hVkxFQD0+QUdPWmVygI2aprC4vsHBv7qyqZ2Qg3ZoXFJJQz8+P0RKVF9reIaTn6q0u7/BwL23rqSYi31wY1hORkE+PkFGTlhkcH6LmKSut73Awb+6s6qfkoV4a19US0RAPj9DSlJdaXaDkJ2osrm+wMC9t6+lmo2AcmZaUEhCPz9BRk1XYm58iZairLW7v8C/u7SroJSHem1hVk1GQT9AQ0lRXGd0gY6bprC4vcDAvbiwp5uPgnVoXFJKREA/QUZNVmBteYeToKqzur7Av7u1rKKWiXxvY1hOR0JAQENIUFplcn+MmaSutry/v724saidkYR3al5US0VBQEFFTFRfa3eEkZ2osbi9v767ta2jmIt+cWVaUElDQUBDSE9ZZHB9ipairLS6vr+9ubKpnpOGeWxgVk1GQkFBRUtTXWl1go+bpq+3vL6+u7aupZmNgHRnXFJKRUFBQ0hPWGJue4iUoKqyub2+vbmzqqCUiHtuY1hPSENBQkVLUlxnc4CNmaSutbq9vbu2r6abj4N2aV5UTEZCQUNHTlZhbHmGkp6osbe8vby5s6uhlop9cWVaUUlFQkJFSlFbZnJ+i5eirLS5vL27t7CnnZGFeGxgVk5HQ0JDR01VX2t3g5Ccpq+2ur28ubSso5iMf3NnXFNLRkNDRUpRWmRwfImVoKqyuLu8u7exqJ6ThnpuYlhPSUVDREdNVF5pdYGOmaSttLm8vLm0raSZjoF1aV5UTUdEQ0VJUFhjbnqHk56osLa6vLu3samflIh8cGRaUUpGRERHTFNdZ3N/jJeiq7O4u7u5ta6lm4+Dd2tgVk5IRURFSU9XYWx4hJGcpq61ubu6t7KqoZaKfnJmXFNMR0RER0xTW2ZxfYqVoKqxt7q7ubWvppyRhXltYlhQSkZERUlOVmBrdoKOmqSts7i6ureyq6KYjIB0aF5VTUhFRUdLUlpkcHuHk56osLW5urm1r6eek4d7b2RaUktHRUZJTlVfaXWAjJiiq7K3ubq3s6yjmY6CdmtgV09JRkVHS1FZY256hZGcpq60uLq5tbCon5SJfXFmXFNNSEZGSU5UXWhzf4qWoKmwtrm5t7OtpJqQhHhtYlhRS0dGR0tQWGJseISPmqSss7e5uLWwqaCWi39zaF5VTklHRklNVFxmcX2IlJ6nr7S4ubezraWckYZ6b2RaUkxIR0dLUFdga3aCjZiiqrG2uLi1saqhl4yBdWpgV1BLSEdJTVNbZW97hpKcpq2zt7i3s66mnZOIfHFmXFROSUdISk9WX2l0gIuWoKmwtbe3tbGropmOg3dsYllRTElISU1SWmNueYSQmqSssra3t7Sup56UiX5zaF5WT0pISEtPVl5oc36JlJ6nrrO2t7Wxq6OakIR5bmRbU01KSElMUllibHeDjpiiqrC0tra0r6iglouAdGpgV1FMSUlLT1VdZnF8h5Kcpa2ytba1sqykm5GGe3BmXFVPS0lJTFFYYWt2gYyWoKivs7a2tK+poZeNgnZsYllSTUpJS09UXGVveoWQmqOrsbS2tbKspZ2TiH1yZ15WUExKSkxRWGBpdH+KlZ6nrbK1tbOvqaKYjoN4bmRbVE5LSktOVFtkbnmEjpmiqa+ztbSyraaelIp/dGlgWFFNSkpMUVdfaHJ9iJOcpayxtLWzsKqjmpCFem9lXVVQTEpLTlNaY2x3goyXoKiusrS0sq2nn5WLgHZrYllTTktLTVBWXmdxe4aRm6OqsLO0s7Cro5uRh3xxZ15XUU1LTE5TWWJrdYCLlZ6mrLGztLKuqKCXjYJ3bWRbVE9MS01QVl1mb3qEj5mhqa6ys7Owq6Sck4h+c2lgWFJOTExOU1lhanR+iZOcpKuwsrOxrqihmI6EeW9lXVZRTUxNUFVcZG54g42XoKetsbOysKulnZSKf3VrYlpUT01NTlJYYGhyfYeRm6Oqr7Kysa6popmQhXtxZ19XUk5NTVBVW2Ntd4GLlZ6mrLCysrCspp6Vi4F3bWRcVVBOTU9SWF9ncXuFj5mhqK2xsrGuqaKakYd9c2lgWVNPTU5QVFtia3V/iZOcpKqvsbGwrKaflo2DeG9lXVdST05PUldeZm95hI6Xn6essLGxrqmjm5KJfnRrYlpVUE5OUFRaYWp0foiRm6KprbCxr6ynoJiOhHpwZ19YU1BOT1JXXWVueIKMlZ6lq6+wsK6qpJyUioB2bGRcVlJPT1BUWWBpcnyGkJmhp6yvsK+sp6GZkIZ8cmlhWlRRT09SVlxkbXaAipOco6mtsLCuqqSdlYuCeG5lXldTUE9RVFlgaHF6hI6Xn6arrrCvrKihmpGHfnRrYltVUlBQUlZcY2x1f4iSmqKorK+vrqqlnpaNg3lwZ19ZVFFQUVRZX2dveYOMlZ2kqq2vrqyoopuSiX91bGRdV1NRUFJWW2Jqc32HkJmgp6uur62qpZ+XjoV7cmlhWlVSUVFUWF5mbneBi5Sco6isrq6sqKOck4qBd25lXlhUUVFSVlthaXJ8hY6Xn6Wqra6tqqagmI+GfXNqYlxWU1FSVFheZW12gImSmqGnq62urKijnJSMgnlwZ2BaVVJSU1ZaYWhxeoONlZ2kqaytraqmoJmRiH51bGRdWFRSUlRYXWRsdX6HkJmgpqqsrayopJ2VjYR6cWlhW1ZTUlNWWmBncHmCi5ScoqerrayqpqGakomAd25mX1lVU1NUWF1ja3N9ho+XnqSprKyrqKSelo6FfHNqY1xXVFNTVlpfZm53gImSmqGmqqysqqahm5OKgXhvZ2BaVlRTVFdcYmpye4SNlZ2jqKusq6iknpePhn10bGReWVVUVFZaX2Ztdn+IkZifpamrq6qnopuUjIN6cWliXFdVVFVXXGJpcXqDi5Sboqaqq6uopJ+YkIh/dm5mX1pWVFRWWV5lbHV9ho+XnqOoqquqp6KclY2Ee3NqY11ZVlRVV1xhaHB4gYqSmqClqaqqqKWgmZGJgHhvZ2FbV1VVVlleZGtzfIWNlZyipqmqqaeinZaOhX10bGVfWldVVVhbYWdvd4CIkZifpKipqqiloJqSioJ5cWliXVlWVVZZXmNqcnuDjJSboaWoqamno52Xj4d+dm5mYFtYVlZYW2BmbnZ+h4+XnaOmqamopaCak4uDe3JrZF5aV1ZXWV1janF5goqSmZ+kp6mopqOel5CIgHdvaGFcWVdWWFtgZm11fYWOlZyhpaipqKWhm5SNhHx0bGVfW1hXV1ldYmlweIGJkZieo6aoqKajnpiRiYF5cWljXlpYV1hbX2VsdHyEjJSaoKSnqKeloZyVjoZ9dW5nYVxZV1hZXWJob3d/h4+WnaKlp6emo5+ZkoqCenJrZF9bWFhYW19la3N6g4uSmZ+jpqenpaGclo+Hf3dvaGJdWlhYWl1hZ252foaOlZugpKanpqOfmZOLg3tzbGZgXFlYWVtfZGpxeYGJkZidoqWmpqWhnJeQiIB4cGljXltZWVpdYWdtdX2FjJSan6OlpqWjn5qUjIV9dW5nYV1aWVlbX2RqcXiAiI+WnKGkpqakoZ2XkImBeXJrZWBcWllaXWFmbXR7g4uSmZ6ipaalo5+alI2GfnZvaGNeW1paW19jaXB3f4aOlZufo6WlpKGdmJGKg3tzbGZhXVtaW11hZmxzeoKKkZedoaSlpaOfm5WOh394cGpkX1xaWlxfY2hvdn2FjJOZnqKkpaShnZiSi4R8dW5nYl5cW1tdYGVrcnmBiI+Wm6CjpKSjoJuWj4iBeXJrZWFdW1tcX2NobnV8hIuSmJ2ho6SjoZ6Zk4yFfXZvaWNfXVtbXWBlanF4f4eOlJqeoqOkoqCblpCJgnpzbGdiXlxbXF9iZ210e4OKkZecoKKjo6GemZONhn93cGplYF5cXF1gZWpwd36GjZOZnaGjo6KgnJeRioN8dG5oY19dXF1fYmdtc3qBiI+Vm5+ho6KhnpmUjoeAeXJrZmJeXVxeYGRpb3Z9hIuSl5ygoqKin5yXkYuEfXZvaWRgXl1dX2JmbHJ5gIeOlJmdoKKioZ6alY+IgXpzbWdjYF5dXmBkaW91fIOKkJabn6GioZ+cmJKMhX53cGtlYl9eXl9iZmtxeH+GjZOYnJ+hoaCempWPiYJ7dG5pZGFeXl5hZGhudHuCiY+Vmp2goaGfnJiTjYZ/eHJsZ2NgXl5fYmZrcXd+hYuRl5ueoKGgnpqWkIqDfHZvamViX15fYWRobXN6gYeOlJmcn6Cgn5yYk42HgHpzbWhkYV9fYGJmanB2fYSKkJaanZ+goJ6alpGLhH13cWtmY2BfX2FkaG1zeYCGjZKXm56goJ+cmJSOiIF7dG5pZWJgX2BiZmpvdXyCiY+UmZyfoJ+dmpaRi4V/eHJsZ2RhYGBhZGhscnh/hYuRlpqdn5+enJmUj4mCfHZwamZjYWBhYmVqb3V7gYiOk5ibnp+fnZqXkoyGgHlzbmllYmFgYWRnbHF3foSKkJWZnJ6fnpyZlI+Jg313cWxnZGJhYWNlaW50eoCGjJKXmp2enp2al5KNh4F6dG9qZmNhYWJkZ2xxdn2DiY+UmJudnp2cmZWQioR+eHJtaGViYWFjZWluc3l/hYuRlZmcnZ6dmpeTjYiCe3Vwa2dkYmJiZGdrcHZ8goiNk5eanJ2dm5mVkIuFf3lzbmlmY2JiY2ZpbXN4foSKkJSYm52dnJqXk46Ig3x3cWxoZWNiY2Rna3B1e4GHjJGWmZudnJuZlZGMhoB6dG9rZ2RjY2RmaW1yd32DiY6Tl5qcnJyal5OOiYN+eHJtaWZkY2NlZ2tvdHqAhouQlZianJybmZWRjIeBe3VwbGhlZGNkZmltcXd8goiNkpaZm5ybmpeTj4qEfnlzbmpnZWRkgH9/f3+AgICBgYKCgoKCgYB/f359fHt7e3t8fX5/gYOEhYaHh4aFhIKAfnx6eHZ2dnZ3eXx+gYSHiYuMjIuKh4WBfnp3dHJxcXFzdnl9gYWJjI+QkZCOi4iDf3p1cW5sbGxucXZ6gIWKj5OVlpWTkIuGgHp0b2toZ2dpbXJ4foWLkZaZm5qYlY+Jgnt0bWhkYmJkaG10fISLk5idn5+empSNhXx0bGVhXl1fY2hweYKLk5ugo6Sjn5mRiH51a2RdWlhZXWNrdX+Kk5yjp6mopZ6WjIF2bGJbVlNUWF5mcXyIk52lq66uqqSbkYV5bWJZU09PUlhhbHiFkp2nrrKzsKqhlol8bmJYUEtKTFJbZnSCkJ2osLa3tbCnm45/cWNXTkhFR0xVYW9+jZyosrm8u7atoZOEdGRXTERBQUZPW2l5ipqotLzAwLyzqJmId2dYS0M+PUFKVWR0hZalsrvBwr63q52NfGtcT0U/PUBHUmBwgZKhr7m/wr+5r6GSgXBgUkdAPj9FT1xrfI2dq7a+wcC7sqWWhXRkVkpCPj9DTFhnd4iZp7O8wMG8tKiainloWk1EPz5CSlVjc4SUo7C6v8G+t6yejn5tXlBGQD5BR1Jfb3+Qn623vsG/ua+ik4JxYlRJQj9ARU9banuLm6m1vMC/u7Kml4d2ZlhMRD8/RExYZnaHl6ayur/AvLSpm4t6altPRkA/QkpUYnKCk6KuuL7Avbesn49/b19SSEI/QUdRXm1+jp6rtr2/vrivo5SEc2NWS0NAQUZOW2l5ipqos7u/v7qyppiIeGhZTkVBQERMV2V1hZWksLm+v7y0qZyMfGxdUUdCQENKVGFxgZGgrbe9v722rKCRgHBhVEpDQEJIUV5sfI2cqbS7vr24r6OVhXVlV0xFQUFGTlpoeIiYprG5vr66sqeZiXlpW09HQkFFTFdkdISUoq63vb67tKqdjn1uX1JJQ0FDSlRhb3+Pnqu1u768tq2gkoJyY1ZLREFDSFFda3uLmqiyur29uK+kloZ2Z1lORkJCRk5aZ3eHlqSwuLy9ubKnmop7a11RSENCRUxWY3KCkqCttru9urSqnY9/b2FUSkRCREpTYG5+jpyps7q9u7atoZODc2RXTUZDQ0hRXGp6iZmmsbi8vLiwpJeHeGlbUEhDQ0dOWWZ1hZSirra7vLmyp5qMfG1fU0pEQ0ZMVmNxgZCfq7S6vLq0qp6QgHFiVkxGQ0VKU19tfYybqLK5vLu2raKUhHVmWU9HRERJUVxpeIiXpK+3u7u3sKWXiXlqXVFJRURHTllmdISToay1uru4sqibjX1uYFRLRkRGTFZicICPnamzubu5tKufkYJyZFdOR0RFS1NfbHuLmaawt7q6ta2ilYZ2aFtQSUVFSVFbaXeGlaOttbq6t6+lmIp7bF5TS0ZFSE5YZXOCkZ+rs7m6uLKonI5/cGJWTUdFR01WYW9+jZuosbe6ubOrn5KDdGZZT0hFRktTXmt6iZekr7a5ubWtopWHeGlcUkpGRklRW2h2hZShrLS4ubavpZmLfG1gVUxHRkhPWGRygZCdqbK3ubexqJ2PgHFkWE5IRkhNVWFufYyaprC2ubizq6CThHVnW1FKR0dLU15reYiWo620uLi0raOWiHlrXlNMR0dKUVtndYSSn6qyt7i2r6aajH1vYlZOSEdJT1hkcYCOnKewtri2saidkIFzZVlQSkdITVVgbXyKmKSutbi3s6ugk4V3aVxSS0hITFNdaniGlKGrs7e3tK2jl4l7bWBVTUlISlFaZnSCkZ6psba3ta+mmo1/cGNYT0pISk9YY3B+jZqmr7W3trGpnpGDdGdbUUtISU1VYG16iZajrLO3trKroZSGeGpeVE1JSUxTXWl3hZOfqrG2trOtpJiKfG5hV09KSUtRWmZzgY+cp6+1trSvppuOgHJlWVFLSUpPWGJvfYuYpK2ztrWwqZ6ShHZoXFNMSUpOVV9seYeVoauytbWyq6GViHpsYFVOSkpNU11odoSRnqiwtbWzraSYi31wY1hQS0pMUVplcoCOmqWus7W0r6acj4FzZltSTEpLUFdibnyKl6KssrW0sKmfkoV3al5UTkpLTlVfa3iGk5+psLS1sauhlol7bWFXUEtKTVNcaHWCkJynr7O1sq2kmYx/cWRaUUxLTFJaZXF/jJmkrLK0s66mnJCCdWhdVE5LTFBXYm57iJWhqrG0s7Cpn5OGeGtgVk9MS09VX2p3hZKeqK+ztLGropaKfG9jWVFMS05TXGd0gY6bpa2ytLKspJmNgHJmW1NOTE1SWmRwfYuXoquxs7KuppyQg3ZpXlVPTE1QV2FteoeUn6mvs7OvqZ+Uh3ptYVhRTUxPVV5qdoOQnKausrOwqqKXin1wZFpSTkxOVFxnc4CNmaSssbOxrKSajoF0aF1UT01OUlpkb3yJlqGpr7KxraadkYR3a2BXUE1NUVhhbHmGkp6nrrGyr6iflIh7bmNZUk5NUFZeaXWCj5ulrLGysKqil4t+cmZcVE9NT1RcZnJ/jJiiqq+xsKykmo+CdWleVlBOT1NaY297iJSfqK6xsa2mnZKFeWxhWFJOTlFYYWx4hZGcpqywsa6ooJWJfHBkW1NPTlBWXml0gY6Zo6uvsa+qopiMgHNnXVVQTlBUXGZxfoqWoamusK+rpJuPg3ZqYFdST09TWmNueoeTnqetsLCtpp2ThnpuY1pTUE9SWGBrd4OQm6Srr7CtqKCWin1xZlxVUE9RVl5odICMmKKprrCuqqKYjYF0aV9XUk9RVVxlcH2JlZ+nra+vq6SbkIR4bGFZU1BQVFpjbXmGkpylq6+vrKaek4d7b2RbVFFQU1hganaCjpmjqq6vraiglot+cmdeVlJQUldeaHN/i5agqK2vramimY6CdmpgWFNRUVVcZXB8iJOepquurqqkm5GFeW1jWlRRUVRaYm14hJCbpKqurqumnpSIfHBmXVZSUVNYYGp1gY2YoaitrqynoJaLf3RpX1hTUVNXXmdyfoqVn6arrq2popmOg3dsYlpUUlJWXGVve4eSnKSqra2qpJyRhnpvZFxWUlJVWmJsd4OPmaKprK2rpp6UiX1yZ15XU1JUWWBpdICMlqCnq62rp6CXjIF1amBZVFJTV15ncX2JlJ2lqq2sqKKZj4R4bWNbVVNTVlxkb3qFkZujqaysqaSckod7cGZdV1NTVVpibHeCjpihp6usqqWelYp+c2hfWVRTVVlgaXR/ipWepaqsq6egl42CdmtiWlVTVFheZ3F8h5KcpKmrq6iimpCFeW5kXFdUVFdcZG55hI+Zoaerq6mjnJKIfHFnX1hVVFZbYmt2gYyXn6aqq6mlnpWLf3RqYVpWVFVZYGlzfomUnaSpq6qmoJeNgndtY1xXVFVYXmZwe4aRmqKoqqqnopqQhXpwZl5YVVVXXWRueIOOmKCmqqqoo5yTiH1yaGBaVlVXW2JrdYCLlZ6kqaqppZ6Vi4B1a2JbV1VWWmBocn2IkpujqKqppqCYjoN4bmVdWFZWWV5mcHqFkJmhpqmpp6GakYZ7cWdfWVZWWF1kbXeCjZafpaipp6Ock4l+dGphW1dWV1tia3V/ipSco6epqKSeloyBd21kXVhWV1pgaHJ8h5GaoaapqKWgmI+Eem9mX1lXV1lfZm95hI6Yn6WoqKahmpGHfHJpYVtXV1ldZG13gYyVnaOnqKeinJSKf3VrY1xYV1hcYmp0fomTm6KmqKeknpaMgnhuZV5ZV1hbYGhxe4aQmaClqKeln5iPhXtwZ2BbWFhaX2ZveYONlp6kp6eloZqRiH1zamJcWVhZXmRsdoCKlJyipqemopyUioB2bGReWlhZXGJqc32IkZqgpaemo56WjYN5b2ZfW1hZW2FocXuFj5efpKanpJ+Yj4Z8cmlhXFlYW19mbniCjJWdoqanpaCakoh+dGtjXVpZWl5kbHV/iZOboaWmpaKclIuBd25mX1tZWl1ianN9h5CYn6SmpqOdlo2EenBoYVxZWVxhaHB6hI2WnaKlpqOfmJCGfXNqY11aWVtgZm53gYuUm6GlpqSgmpKJf3ZsZV9bWlteZGx1foiRmZ+kpaShnJSLgnhvZ2BcWlpdY2pyfIaPl56ipaWinZaOhHtxaWJdW1pdYWhweYOMlZyhpKWjnpiQh310a2RfW1pcYGZud4CKkpqgo6WjoJqSiYB3bmZgXFtcX2RsdH6HkJieoqSkoZuUjIN5cGhiXVtbXmNqcnuFjpacoaSkoZ2WjoV8c2pjXlxbXWJocHmCi5SboKOkop6YkIh+dW1lYFxbXWBmbnZ/iZGZnqKjop+akoqBeG9nYV1cXF9lbHR9ho+XnaGjo6CblIyDenFpY15cXF9janJ6hIyVm6Cjo6Gclo+GfXRsZWBdXF5iaG94gYqSmZ+io6GemJGIf3ZuZ2FeXF5hZm12f4iQl52hoqKfmZOKgnlwaWNfXV1gZWtzfIWOlZygoqKfm5SNhHtya2RgXV1fZGpxeoOLk5qfoaKgnJaPhn51bWZhXl1fYmhvd4CJkZidoaKhnZiRiYB3b2hiX11eYWdtdX6Hj5acoKGhnpmTi4J6cWpkYF5eYWVrc3yEjZSan6Ghn5qUjYV8dGxmYV5eYGRqcXmCipKZnaChn5yWj4d+dm5nYl9eX2Nob3eAiJCXnJ+hoJ2YkYmBeHBpZGBeX2JnbXV9ho6Vm56goJ2Zk4uDenJrZWFfX2Fla3N7g4yTmZ2goJ6alI2FfXVtZ2JgX2FkanF5gYmRl5yfoJ+blo+Hf3dvaWRgX2BjaG93f4ePlpueoJ+cl5GKgXlxamVhYGBjZ210fYWNlJmdn5+dmZOMhHtzbGZiYGBiZmxyeoOLkpicn5+dmpSNhn52bmhjYWBhZWpxeICIkJabnp+em5aPiIB4cGplYWBhZGlvdn6GjpSanZ+em5eRioJ6cmxmYmFhY2dtdHyEjJKYnJ6enJiTjIR8dG1oY2FhY2ZscnqCiZGXm56enZmUjoZ+d29pZWJhYmVqcHiAh4+Vmp2enZqVj4iAeXFrZmNhYmVpb3Z9hY2TmJyenZuXkYqDe3NtZ2RiYmRobXR7g4uRl5udnZuYk4yFfXVvaWViYmNnbHJ5gYmPlZqcnZyZlI6Hf3hwamZjYmNmanB3f4aOlJicnZyalY+JgXpybGdkYmNlaW92fYSMkpebnJyalpGKg3x0bmllY2NlaG10e4KKkJaanJybl5KMhX52cGpmY2NkZ2xyeYCIjpSZm5ybmJSOh4B4cmxnZGNkZmtwd36GjJOXmpybmZWPiYJ6c21oZWNkZmpvdXyEi5GWmZubmZaRi4R8dYCAgICAgYGBgYCAf359fXx8fH1+f4CCg4SFhYWEgoF/fXt5eHh4eXt9gIOFh4mJiYiFg4B8eXd1dHR1eHt/g4aKjI2NjImGgX14dXJwcHF0eHyBh4uPkZGQjomEf3lzb2xrbG9zeX+GjJGUlpWSjoiBenNuamdoam91fISLkpeZmpeTjYV9dG1oZGNlaXB4gYqSmJyenZiSioB2bmZhX2BkanN9h5GZn6KhnpiPhXpvZl9cW15kbXiDj5igpaaknpWKfnJnX1lXWV5ncn6Ll6Cnqqmkm5CDdmlfV1NUWGBreYeUoKitrqqil4p7bWBWUU9SWWRygZCeqK+ysKmekYFxY1dPS0xTXWt6i5qnsbW1sKaYiHdnWU5IR0xVY3OFlqWxuLq2rqCQfmxcT0ZDRk5aa32Qoa+5vry1qZmGcmBRRkBARlJidYmcrbnAwbyxoY56ZlVHPz1BS1ptgZWntb7Cv7aoloJuXExCPT9HVGV4jaCwu8HBuq6ei3ZjUkY/PkNOXnCEmKq3v8G9tKWTf2tZS0E+QElXaHyQo7K8wb+4q5qHc2BQRT8/RVFhdIibrLjAwbyxoo97Z1ZJQT5CTFpsgJSmtL3Bvraol4NvXU5DP0BHVGV4jJ6uusDAuq6ei3dkVEdAP0ROXXCEl6i2vsC9s6WTgGxaTEI/QUpXaHuPobG7wL+3q5uIdGFRRkBARlFhc4eaq7e+wLuxoo98aVdKQj9DTFpsf5OksrzAvbWol4RwXk9FQEFIVGR3i52tuL+/ua6ejHhlVUlBQERPXW+Dlqe0vb+8s6WUgG1bTURAQkpXaHuOoK+6v763q5uIdWJTR0FBRlFhc4aZqba9v7qwopB9allLQ0BETFprfpGjsbu/vLWol4VxX1FGQUJIVGR2ipyst72+uK6ejHlnVkpDQUVPXW+Claazu767sqWUgW5dT0VBQ0pXZ3qNn664vr22q5uJdmRUSEJCR1JgcoWYqLS8vrmwopB+a1pNREFETVprfpCisLm9vLSomIVyYVJHQkNJVGR2iZuqtry9uK2fjXpoWEtEQkZPXW6BlKSyur26sqWUgm9eUEZCREtXZ3mMnq23vLy2q5uJd2VVSkNDSFJgcoSXp7O7vbmwopF+bFtORkJFTVpqfY+grri8u7SomIZzYlNJQ0RJVGR1iJqptbu8t62fjXtpWU1FQ0dQXW6Ak6Owuby5sqWVg3BfUUhDRUxXZ3mLnau2u7u1qpyKeGZXS0VESFJgcYSWprK5vLivopF/bV1PR0RGTlpqfI6frbe7urOomId0Y1RKRERKVWN1h5mos7q7tq2fjnxqWk5GREdQXW1/kqKvuLu5saWVg3FgUklERkxXZ3iKm6q0urq1qpyLeGdYTEZFSVJgcYOVpLG4urevopKAbl5RSEVHTlpqe42erLW6ubOnmYd1ZFZLRkVLVWN0hpensrm6tqyfjn1rW09HRUhQXW1/kaGutrq4saWVhHJiVEpGRk1YZneJmqmzubm0qpyLeWhZTkdGSlNgcIKTo6+3ubauopKBb19SSUZIT1pqe4ydq7S5uLKnmYh2ZVdMR0ZLVWN0hZalsbe5tayfj31sXVBJRklRXW1+j5+stbm3sKWWhXNjVUtHR01YZneImaeyuLizqpyMemlaT0hHSlNgcIGSoq62uLauopKBcGBTS0dIT1tpeoycqbO4t7GnmYh3ZlhOSEdMVmNzhJWkr7a4tKyfj35tXlJKR0pRXWx9j56rtLi2sKSWhXRkVk1ISE5YZnaImKaxtrezqZyMe2pcUElIS1RgcIGRoa20t7WtopOCcWFVTEhJUFtpeoubqLK3trGnmYl4aFpPSUhNVmNzhJSjrrW3s6ufkH9uX1NLSEtSXWx9jp2qs7a1r6SWhnVlWE5JSU5YZnaHl6WvtbayqZyMfGtdUktJTFRgb4CQn6uztrStopODcmNWTUlKUFtpeYqZp7C1tbCnmYl5aVtQSklNVmNyg5OirbS2s6ufkIBvYFRMSUtSXmx8jZypsbW0rqSWhnZmWU9KSk9ZZnWGlqSutLWxqZyNfGxeU0xKTVRgb3+PnqqytbOsoZODc2RXTkpLUVtpeImYpq+0tLCmmYp5alxSTEpOV2NygpKgrLO1sqqfkIBwYVZOSkxTXmx8jJunsLSzrqSWh3dnWlBLS1BZZnWFlaKts7SwqJyNfW1fVE1LTVVgb3+PnamxtLKsoZOEdGVYUEtMUltpeIiXpK6zs6+mmYp6a11TTUtPV2NygZGfqrG0saqfkYFxYldPTE1TXmt7i5qmr7OzraSWh3doW1JNTFBZZnWElKGssrOwqJyOfm5gVU5MTlVgbn6OnKiws7GroZSEdWZaUUxNUlxod4eWo62ysq6mmYt7bF5UTkxQV2NxgZCeqbCzsKmfkYFyZFhQTU5UXmt6ipmlrrKyraOXiHhpXFNOTVFaZnSEk6CqsLKvp5yOf29iV1BNT1Zhbn2Nm6ausrGroZSFdWdbUk5OU1xod4aVoquxsa2lmYt8bWBVT01QWGNxgI+dqK+yr6mekYJzZVlRTk9VXmt6iZikrLGxrKOXiHlqXlRPTlJaZnSDkp+pr7Gup5yOf3BjWFFOUFZhbn2MmqWtsbCqoZSFdmhcU09PU1xod4aUoaqwsK2lmYt8bmFXUE5RWGNxf46cp66wr6iekYN0ZlpTT1BVX2t5iJaiq7Cwq6OXiXprX1VQT1NaZnOCkZ6orrCtppyOgHFkWVJPUVdhbnyLmaSssK+qoJSGd2ldVVBQVF1odoWToKmur6ykmYx9b2JYUVBSWWNwf42bpayvrqiekYN0Z1xUUFFWX2t5iJWhqq6vqqKXiXpsYFdRUFNbZnOCkJ2nra+tppyPgHJlWlNQUlhhbnyKmKOrrq6poJSGeGpeVlFRVV1odoSSnqitrqukmYx+cGNZU1FTWWNwfo2apKuuraeekoR1aF1VUVJWX2t4h5Sgqa2uqqKXiXttYVhSUVRbZnOBj5ulrK6spZuPgXNmW1RRU1hhbXuJl6Kpra2ooJSHeWtgV1JSVl1odYSRnaasraqjmYx+cWRaVFJUWmRwfoyZo6qtrKeekoR2aV5WUlNXX2t4hpOfp6ytqaGXinxuYllUUlVcZnOAjpqkq62rpZuPgXRnXVZSVFlibXuJlaCorKyon5SHeWxhWFNTVl5odYOQnKWrrKqjmY1/cWVbVVNVWmRwfYuXoqmsq6adkoV3al9XU1RYYGt4hZKepqusqKGXinxvY1pVU1ZcZnKAjZmjqayqpJuPgnVoXldUVFlibXqIlJ+nq6unn5SHem1iWVVUV15odYKPm6Sqq6mimY2AcmZdVlRVW2RwfYqWoairqqWdkoV4a2BZVVVZYGt3hZGdpaqrqKGWin1wZVxWVFddZnJ/jJiiqKuppJuPgnVpX1hVVVpibXqHk56mqqqmn5SIe25jW1ZVWF9pdYKOmqOoqqiimY2Ac2deV1VWXGRwfImVn6aqqaWdkoV4bGFaVlVZYWt3hJGbpKmqp6CWi35xZl1XVVddZ3J/jJehp6qoo5uPg3ZqYFlWVltjbXmGk52lqamlnpSIe29kXFdWWV9pdIGOmaKnqaehmI2BdGhfWVZXXGVvfImUnqWpqKSckoZ5bWNbV1ZaYWt3g5Cao6ippqCWi35yZ15YVlheZ3J+i5afpqinopqQg3drYVpXV1tjbXmGkpyjqKilnpSIfHBlXVhXWWBpdIGNmKGmqKahmI2BdWlgWldYXWVve4iTnaSop6OckoZ6bmRcWFdbYWt2g4+ZoaaopZ+Wi39zaF9ZV1lfZ3J+ipWepaemopqQhHhsYlxYWFxjbXmFkZuipqeknZSJfXFmXllYWmBpdICMl5+lp6WgmI2BdWphW1hZXmVve4eSnKOmpqObkoZ6b2VdWVlcYmt2go6YoKWnpJ+Wi39zaWBbWVpfZ3J9iZSdo6aloZqQhHhtZF1ZWV1kbXiEkJqhpaajnZSJfXJnX1pZW2FpdH+Llp6kpqSgmI2CdmtiXFlaXmZve4aSm6KlpaKbkod7cGZfWlpcYmt2go2Xn6Smo56Wi4B0amFcWltgaHJ9iJOcoqWkoJmQhHluZV5aWl5kbXiEj5mgpKWinJSJfnJoYFxaXGFpdH+KlZ2jpaSfl42Cd2xkXVpbX2ZveoaRmqGkpKGbkod8cWdgW1tdY2t2gYyWnqOko52Vi4B1a2NdW1xgaHJ8iJKboaSkoJmQhXpvZl9bW15lbXiDjpefo6ShnJOJfnNpYl1bXWJqdH+KlJyhpKOel42DeG1lX1xcYGZveoWQmZ+jo6CakYd8cWhhXVxeZGx2gYuVnaKjop2Vi4F2bGReXF1haHJ8h5GaoKOjn5iPhXpwZ2BdXF9lbniDjZaeoqOhm5OJf3RqY15cXmNqdH6Jk5ugo6Kel42DeG5mYF1dYGdweoWPmJ6iop+akYd9cmliXl1fZGx2gIuUnKGioZyVi4F2bWVfXV5iaXJ8hpCZn6KinpiPhXtxaGFeXWBmbniCjJWcoaKgm5OJf3VrZF9dX2NqdH6IkpqfoqGdlo2DeW9nYV5eYWdweoSOl52hoZ+ZkYh9c2pjX15gZWx1gIqTm5+hoJyUjIF3bmZgXl9iaXJ8ho+YnqGhnZePhntxaWNfXmFmbneCjJSboKGfmpOKgHVsZWBeYGRrc32IkZmeoKCclo2EenBoYl9fYmhweYONlpygoJ6ZkYh+dGtkYF9hZWx1f4mSmZ6gn5uUjIJ4b2diX2BjaXJ7hY+XnKCgnZePhnxyamRgX2JnbneBi5OanqCemZKKgHZtZmFfYGVrdH2HkJidn5+blY2EenFpY2BgY2hweYOMlZuen52YkYh+dWxlYWBhZm11f4mRmJ2fnpqUi4J4b2hjYGFkanJ7hY6Wm56fnJaPhnxza2VhYGJnbneBipKZnZ+dmZKKgHduZ2JgYWVrdH2Gj5acnp6blY2Ee3JqZGFhZGlweYKMlJqdnpyXkIh/dW1mYmFiZ211f4iQl5yenZmTi4J5cGlkYWJlanJ7hI2Vmp2em5aPhn10bGZiYWNob3eAiZKYnJ6cmJKKgXdvaGRiYmZsdHyGjpWbnZ2alI2Ee3JrZWJiZGlweYKLk5mcnZuXkIh/dm5oY2JjZ211foePlpudnJmTi4N6cWplYmNla3J7hIyUmZydmpWPhn11bWdjYmRpb3eAiZGXm52bl5GKgXhwaWVjY2dsdHyFjZSZnJyZlI2FfHNsZ2NjZWpxeYGKkpebnJqWkIh/d29pZWNkaG51foePlZqcm5iTi4N6cmtmZGRma3J6g4uTmJucmZWOhn51bmhlY2Vpb3eAgICAgIGBgIB/fn19fX1+f4GCg4SDgoF/fXt6ent8f4GEhoeHhYN/fHl3d3d6fYGFiIqKiIWBfHh1c3R3e4CFioyNjIiDfXdzcXFzeH6Fi4+Qj4uFfndybm1wdXyEi5CTk4+JgXhxbGpscXmCipGWlpOMhHpxamdobXV/iZKYmpeRh3xyaWVkaHF7h5KZnZuVi39zaWNhZGx3hJCan5+akIN2amFeYGdzgY6aoaOelYh5a2FbXGJufIuZoqajmo19bmFZWF1od4iXo6inoJOCcWJYVVhicoOUoqqrpZiIdWRYUlRdbH6Roayvqp+OemdYUE9XZXiMn6yyr6WUgGtaT0xRX3KHm6u0tKubhnBcT0lMWGuBl6m1uLGijXZgT0dHUWN6kqe1u7aplHxlUUVDS1xzjKO0vbuwnIRqVEVARVRrhZ6yvsC3pIxxWEY9QE1jfZiuvcK7q5N4X0o/PkhcdZCousK+sJuAZk9BPUVWbomitsDAtaGIbVVEPkJQZoGbsb7BuaiQdVxJP0BLX3mUq7vBvK6XfGJNQT5HWXGMpbfAv7OehGpTQz5DU2qEnrO/wLekjHFZRz9BTmN9l628wbuqk3lfS0A/SVx1kKe5wL2wmoBmUEI/RVZuiKG0v7+1oYhuVkY/Q1FmgJqwvcC4p5B1XUpAQUxgeZOqusC8rZd9Y05CP0hZcYyktr++sp6EalRFP0RUaoSdsr6/tqSMclpIQEJOY3yWrLvAuqqTeWBMQUBKXXWPp7i/vK+agWdSREBGV26IoLO+vrShiG5XR0BEUWaAma+8v7inkHZdS0FCTGB5kqm5v7usl31kT0NASFpxi6O1vr2xnYVrVUZARVRqhJywvL61pIxyW0lBQ09jfJarur+5qpN6YU5CQUtddY6mtr67r5qBaFNFQUdXboefsr29s6GIb1hIQURSZ4CZrbu+t6aQdl5MQkNNYHiSqLi+uqyXfmVRREJJWnGKorS9vLGdhWxWR0FGVWqDnK+7vbWjjHNcSkJEUGN8laq5vbipk3piT0RCS111jqW1vbqumoFpVEZCSFduh56xvLyyoIlwWUlCRVJnf5isub22ppB3X01DRE5geJGntr25q5d+ZlJFQ0pacYqhs7y7sJ2FbFdIQkdVaoObrrq8tKOMc11MQ0VQZHyUqbe8t6iTe2NQRURMXnSNpLS8ua2agmlVR0NJWG6GnrC6u7KgiXBaSkNGU2d/l6u4vLWmkHdgTkRFT2F4kKa1vLirln5mU0ZES1txiaCyu7qvnYVtWElESFZqgpqtubuzo4x0XU1ERlFke5Ootru2qJN7ZFFGRU1edI2js7u4rZqCalZIREpYboadr7m6saCJcVtLREdUZ3+Wqre7tKWQeGFPRkZPYXiQpbS6t6qWf2dUSEVMW3GJn7G5ua+chm5ZSkVJVmqCmay4urKijHReTkZHUmR7k6e1urWnk3tkUkdGTl50jKKyubesmYJrV0lFS1luhZyuuLmwn4lxXE1GSFRnfpaptrmzpZB4YlBHR1BheI+ks7m2qpZ/aFVJRk1ccYifr7i4rpyGblpLRkpXaoKYq7e5saKMdV9PR0hSZHuSprS5tKeTfGVTSEdPX3SMobG4tquZg2tYS0ZMWW6Fm623uK+fiXJdTkdJVWd+lai1uLOkkHljUUhIUWJ3j6OyuLWpln9pVkpHTVxxiJ6ut7etnIZvW01HS1drgZiqtbixoY11YFBISVNle5Gls7izppN8ZlRJSE9fdIugsLe1q5mDbFlMR0xaboSarLa3r5+Jcl5PSEpVaH6Up7S3sqSQeWNTSUlSYneOorG3tKiWgGlXS0hOXXGIna22tqychnBcTkhMWGuBl6m0t7ChjXZhUUlKVGV6kaSyt7Kmk3xnVUtJUF90ip+utrSqmYNtWk1JTVpuhJqrtbaunolzX1BJS1ZofpSmsraxo5B5ZFRKSlJid42hsLazqJaAalhMSU9dcYecrLW1rJuGcF1PSU1Za4GWqLO1r6CNdmJSSktUZXqQo7G2sqWTfWhWTEpRYHSKnq21s6mYg21bTkpOW26Emaqzta2eiXRgUUpMV2h9k6WxtbCjkHplVUtLU2N3jaCutbKnlYBrWU1KUF5xh5urtLSrm4ZxXlBKTllrgJWnsrSuoI13Y1NLTFVlepCir7SxpZJ9aFdNS1JgdImdrLSyqZiDblxPS09cboOYqbK0rJ2KdGFSS01XaH2SpLC0r6KQemZWTUxUY3eMn620saaVgGtaT0tRXnGGmqqys6qbh3FfUUxPWmuAlaaxs62gjXdkVExNVmZ6j6Gus7Ckkn5pWE5MU2F0iZyrs7GomIRvXVBMUFxug5ensbKrnYp1YVNMTlhpfZKjr7Ouoo97Z1dOTVVjd4yfrLKwppWBbFtQTFJfcYaZqbGyqZqHcl9STVBaa4CUpbCyrJ+NeGRWTk5XZnqOoK2yr6OSfmpZT01UYXSJnKqxsKeYhG9eUU1RXW6DlqawsaudinViVE5PWWl9kaKusq2hj3tnWE9OVWR3i56rsa+llYFtXFFOU19xhZmosLCpmodyYFNOUVtsf5OkrrGsn414ZVdPT1dmeo6grLGuo5J+alpQTlRidIibqbCvp5eEcF9TTlJdboKWpa+wqpyKdmNVT1BZaXyQoa2xrKGPe2hZUE9WZHeLnaqwrqSVgW5dUk9UYHGFmKevr6iah3NhVU9RXGx/k6OtsKuejHlmWFBQWGd5jZ+rsK2ikn5rW1JPVWJ0iJqor66ml4RxX1RPU15ugpWkrq+pnIp2ZFdQUVppfJCgrK+roI98aVpRUFdld4qcqa+tpJSBbl5TUFRgcYWXpq6up5mHdGJWUFJcbH+Soqyvqp6MeWdZUVFZZ3mNnqqvrKKSf2xcU1BWY3SHmaeuraWXhHFgVVBUX2+ClKOtrqibindlWFFSW2p8j5+qrqqfj3xqW1JRWGV3ipuorqyjlIJvX1RRVWFxhJalra2mmYd0Y1dRU11sf5Ghq66pnYx6aFpSUlpneYydqa6roZF/bV1UUldjdIeYpq2spJaEcmFWUlVfb4GToqutp5uKd2ZZUlNcanyOnqmtqZ+PfGpcVFJZZXeJmqetq6KUgm9gVVJWYXGElqSsrKWYh3VkWFJUXmx+kaCqraidjHpoW1NTWmh5jJyorKqgkX9tXlVTWGR0hpelrKukloVyYldTVmBvgZOhqqymmop3Z1pTVFxqfI6eqKypno99a11VU1lmd4mZpqyqopOCcGFXU1dicoOVo6qrpZiHdWVZVFVebX6Qn6msp5yMemlcVVRbaHmLm6arqaCRf25fVlRZZHSGl6SqqqOWhXNjWFRXYG+BkqCpq6aainhnW1VVXWt8jZ2nq6iej31sXlZUWmZ3iJilqqmhk4JxYlhUWGJyg5ShqaqkmId2ZlpVVl9tfo+eqKqmm4x7al1WVVxpeYuapaqon5GAb2BXVVpldIaWo6mpopWFc2RZVVhhb4CRn6iqpZmKeGhcVlZea3uNnKaqp52OfW1fV1ZbZ3eImKOpqKCTgnFjWVVZY3KDk6CoqaOXh3ZnW1ZXYG1+j52mqaWbjHtrXldWXWl5ipmkqaeekYBvYVhWWmV0hZWhqKihlYV0ZVpWWWJwgJGep6mkmYp5aV1XV19re4ybpammnI5+bWBYV1xnd4eXoqinoJOCcmRaV1pkcoOTn6eoopeHd2dcV1hgbn6OnKWopJqMe2xfWFdeaXmJmKOopp6QgHBiWldbZnSFlKCnp6GUhXRmXFdaYnCAkJ2mqKOYinlqXlhYX2x7jJqkqKWcjn5uYVlYXWh3h5ahp6afkoNyZFtYW2RygpKepqehlod3aF1YWWFufo6bpKejmox8bGBZWV5qeYmYoqelnZCAcWNbWFxmdISUn6amoJSFdWddWFtjcICPnKWnopiJemtfWVlgbHuLmaOmpJuOfm9iWlleaHeHlaCmpZ6Sg3NlXFlcZXKCkZ2lpqCWh3dpXllaYm59jZqjpqKZjHxtYVpaX2p5iZehpqSckIFxZFxZXWd1hJOepaWflIV1aF5aXGRwgI+bo6Whl4l6a2BaW2Fse4qYoqWjmo5+b2NcWl9pd4aUn6WknZKDdGZdWl1lc4KQnKSloJWHeGpfWltjb32MmaKlopmLfG5iW1tga3mIlqClo5yPgXJlXVpeZ3WEkp2kpJ6ThXZoX1tdZHF/jpqipKCXiXpsYVtcYm17ipegpKKajX9wZF1bYGl3hpSepKOckYN0Z15bXmZzgZCboqSflYd4a2FcXWNvfYyYoaShmIt9bmNdXGFreYiVn6Oim4+BcmZeXF9odYORnKKjnZOFdmlgXF5lcX+NmaGjn5aJe21iXV1ibXuJlp+joZmNf3FlXlxganeFk52iopyRg3VoX1xfZ3OBj5qho56Uh3lrYl1eZG99i5ego6CXi31vZF5dYmx5h5SeoqGaj4FzZ19dYGl1g5GboaKckoV3amFdX2Zxf42ZoKKelol7bmNeXmNue4mVnqKgmI1/cWZfXWFqd4WSnKGhm5CDdWlhXWBnc4GOmaChnZSHeWxjXl9lcH2Ll5+hn5eLfXBlX15jbHmHk52hoJmOgXRoYF5haXWDkJqgoZyShXdrYl5gZnF/jJifoZ2ViXtuZF9fZG57iJWdoZ+YjX9yZ2BeYmt3hZGboKCakIN2amJeYWhzgY6Zn6Cck4d6bWRfYGZwfYqWnqCelot9cGZgX2RteYaTnKCfmY6BdGlhX2JqdYOPmZ+gm5GFeGxjX2Fncn+Ml56gnZSJfG9lYGBlbnuIlJygnpeMf3NoYV9ja3eEkZqfn5mQg3ZrY2BiaXSAjZien5uTh3puZWBhZnB9ipWcn52Vin5xZ2FgZG15hpKbn56YjoF1amJgY2p1go+Ynp+akYV4bWRgYmhyf4uWnZ+clIl8cGZhYWZve4iTm5+dloyAc2liYWRsd4SQmZ6emY+Dd2xkYWNpdICNl52empKHem9mYWJncX2JlJuenJWKfnJoYmFlbnmGkZqenZeNgXVrZGFka3aCjpednZmQhXltZWFjaXJ+i5WcnpuTiHxxZ2JiZ297h5KanZyWjIB0amNiZW13hI+YnZ2Yj4N3bGViZGp0gIyWnJ2Zkod7b2diY2hxfYmTmp2blIp+cmljYmZueYWQmJ2clo2CdmtlYmVsdoKNlpycmJCFeW5mY2Rpc36KlJqdmpOIfHFoY2NncHuHkZmcm5WLgHRrZGNmbXiDjpecnJeOg3htZmNla3SAi5WbnJmRh3twaGNkaXJ9iJKZnJqTin5zamRjZ295hY+Xm5uWjYJ2bGZjZmx2gY2Vm5uXj4V5gICAgICAgICAgH9/fn59fXx8fHx8fX1+f4CBgoOEhYaGhoaGhYSCgX99fHp4d3Z2dnZ3eHl7fX+ChIaIiouMjYyMioiGg4F9enh1c3Fwb29wcnR3en2BhYiLjpCSk5OSkI6Lh4N/e3dzb21raWlqa25xdXp+g4iNkZSXmJmZl5SRjYiCfXdybWlmZGNjZWdrb3V7gYeNkpebnp+fnpuYk42HgHlzbGdjX11dXmBkaW92fYSMkpmeoqSlpaOfmpSNhX11bWZgXFhXV1lcYWhvd4CJkZmfpamrq6qmopuTi4J4b2dfWVVSUVJVWWBocXqEjpegp6ywsbGuqqObkoh+c2lgWFJNS0tNUVhfaXN+iZSep66ztre2sqykmpCEeG1iWVBKRkVGSU9XYGt3g4+bpq+2u729urWto5iMf3JmW1FJQ0A/QUZNV2JufImWo662vcHCwLy1rKGUh3psYFRLRD89PkJIUFtndIGPnKexub/Bwb+5saecj4F0Z1tRSEI+PkBES1VgbHqHlKGstbvAwcC8tq2ilol8b2JXTUVAPj5CR09ZZXJ/jZmlr7e9wMG/urKpnZGEdmldU0pDPz5AREtUXmp3hZKeqbO6v8HAvLaupJiLfnFkWU9HQj8/QUdOWGNwfYqXo622vL/Avrqzqp+ThnhrX1VMRUA/QERKUl1pdYOQnKexuL3AwL23r6WajYBzZltRSUNAP0FGTVdibnuIlaGrtLq+wL66tKuhlYh7bmJXTUZCQEBDSVFbZ3OBjpqlr7e8v7+9uLCnnI+CdWldU0pEQUBCRk1WYGx5hpOfqbK5vb++u7SsopaKfXBkWU9IQ0BBQ0lQWmVxfouYo621u76/vbixqJ2RhHdrX1VMRkJAQkZMVF9qd4SRnaewt7y+vru1raOYjH9yZltRSURBQUNIT1lkcHyJlqGrs7m9vry4sqmfk4Z6bWFXTkdDQUJFS1NdaXWCjpqlr7a7vb27tq6lmo6BdGhdU0tFQkFDSE9XYm56h5OfqbK4vL28ubKqoJWIfG9jWVBJREJCRUtSXGdzgIyYo620ur29u7avppuQg3ZqX1VNR0NCREhOVmFseIWRnaewt7u9vLmzq6GWin5xZVtSSkVDQ0VKUVtlcX6KlqGrs7i8vLu2sKedkYV5bGFXTkhEQ0RHTVVfanaDj5ulrrW6vLy5tKyjmIyAc2hdU0xGRENFSlFZZG98iJSfqbG3u7y6t7ConpOHe25jWVBKRUNER01UXml0gY2Zo6y0ubu7ubStpJqOgnZqX1VNSERERUlQWGJueoaSnaevtrq7urexqaCViX1xZVtSS0ZEREdMU11nc3+Ll6Grsre6u7m0rqWbkIR4bGFXT0lFREZJT1dhbHiEkJulrrS5urq3sqqhlot/c2ddVE1IRUVHTFNbZnF9iZWfqbC2ubq5ta6mnJGGem5jWVFLR0VGSU9WYGp2go6Zo6yzt7q6t7KropiMgXVpX1ZOSUZFR0tSWmRve4eSnaevtbi6uLWvp56Th3xwZVtSTEhGRklOVV5pdICMl6Gqsba5ubeyrKOZjoN3a2FXUEpHRkdLUVljbnmFkJulrbO3ubi1sKiflYl+cmddVE1JRkdJTlVdZ3J+ipWfqLC1uLm3s6ykm5CEeW1jWVFMSEdIS1FYYWx3g46Zo6uytri4tbCpoJaLf3RpX1ZPSkdHSU1UXGZxfIiTnaeutLe4t7OtpZyRhntvZVtTTUlHSEtQV2BqdoGMl6GqsLW3t7WwqqGYjYF2a2FYUUtISElNU1tlb3qGkZulrLK2t7azrqadk4h9cWddVU5KSEhLUFZfaXR/i5WfqK+0t7e1sauimY6DeG1jWVJNSUhJTVNaY255hI+ao6uxtbe2s66nnpWKfnNoX1ZQS0lJS09WXmhyfYmTnaats7a2tbGro5qQhXpvZFtUTkpJSk1SWWJsd4KNmKGpr7S2trOvqKCWi4B1amFYUUxKSUtPVV1mcXyHkpykrLG1trWxrKSckYd8cWZdVU9LSkpNUlhha3WAi5afqK6ztbWzr6mhl42Cd2xiWlNOS0pLT1RcZW96hZCao6qwtLW0saylnZOIfXNoX1dRTEpKTVFYYGl0fomUnaatsbS1s6+popmOhHluZFxUT0xKS09UW2RueIOOmKGpr7O0tLGtpp6Uin90amFZUk5LS01RV19ocn2Hkpykq7CztLOvqqOakIV7cGZdVlBNS0xPVFpjbHaBjJafp62xtLSxraefloyBdmxiWlRPTEtNUVZeZ3B7hpCaoqqvsrOzr6qjm5GHfHJoX1dSTkxMT1NaYmt1f4qUnaWssLOzsa2noJeNg3huZFxVUE1MTVFWXWVveYSOmKGorrGzsq+rpJyTiX50amFZU09NTU9TWWFpc36Ikpykqq+ysrGtqKGYj4R6cGZeV1FOTU1QVVxkbniCjJafpqywsrKvq6WdlIqAdmxjW1RQTU1PU1hgaHJ8hpGaoqmusbKxrqiimZCGfHFoX1hTT01OUFVbY2x2gIuUnaWrr7Gxr6umnpWMgndtZFxWUU5OT1JYX2dweoWPmKCnrbCxsK6popqRh31zamFaVFBOTlBVW2JrdX+Jk5yjqa6wsa+spp+XjYN5b2ZeV1JPTk9SV15mb3mDjZafpquvsbCuqaObk4l/dWtjW1VRT09RVFphanN9h5GaoqitsLCvrKegmI6Fe3FoYFlUUE9QUlddZW53gYuVnaSqrrCwrqmknJSKgXdtZF1XUlBPUVRaYWlyfIWPmKCnrK+wr6ynoZmQhnxzamFaVVFQUFJXXWRtdoCKk5ujqa2vr62qpJ2VjIJ4b2ZeWFNRUFFUWWBocXqEjZaepaqur66sp6GakYh+dGtjXFZSUFBSVlxja3V+iJGaoaesrq+tqqWelo2EenFoYFpVUlBRVFlfZ295goyVnaSpra6urKiim5KJgHZtZV1YU1FRU1ZbYmpzfYaPmKCmqq2uraqln5eOhXxyaWJbVlNRUlRYXmZud4GKk5uiqKutrayoopyTi4F4b2ZfWVVSUVNWW2FpcnuFjpaepKmsra2qpp+YkId9dGtjXFdUUlJUWF5lbXZ/iJGaoaaqra2rqKOclIyDeXBoYFpWU1JTVlthaHF6g4yVnKOoq62sqqagmZGIf3ZtZV5YVVNTVFhdZGx0foeQmJ+lqaysq6ijnZaNhHtyaWJcV1RTU1ZaYGdveIGLk5uip6qsrKqmoZqSiYB3bmZfWlZUU1VYXWNrc3yFjpaepKirrKuopJ6WjoV8c2tjXVhVU1RWWmBmbneAiZKZoKWpq6uqpqGbk4uCeXBoYVtXVFRVWFxianJ7hI2VnKKnqqurqKSel4+HfnVtZV9ZVlRUVlpfZm12f4eQmJ+kqKqrqaaim5SMg3pyaWJcWFVUVVhcYmlxeYKLk5uhpqmqqqikn5iRiH93bmdgW1dVVVZaX2VsdH2Gjpado6epqqmmopyVjYR8c2tkXllWVVZYXGFocHiBiZKZn6SoqqqopJ+ZkomBeHBoYVxYVlVXWl5ka3N8hI2VnKGmqaqppqKdlo6GfXVtZV9aV1ZWWFxhZ293f4iQmJ6jp6mpqKSgmpOLgnpxamNdWVdWV1peZGpyeoOLk5qgpaipqKainZePh392bmdhXFhWVlhbYGZudn6Gj5adoqaoqaeloJqTjIN7c2tkX1pYV1daXmNqcXmCipKZn6OnqKimo56XkIiAeHBoYl1ZV1dYW2BmbXR9hY2Vm6Glp6inpaCblI2FfHRtZmBcWVdYWl1iaXB4gIiQl52ipqenpqOemJGJgXlxamNeWlhYWVtgZWxze4SMk5qfpKanp6Shm5WOhn52bmdhXVpYWFpdYmhvd3+Hj5acoaWnp6ajnpmSioN6c2tlX1tZWFlbX2VrcnqCipKYnqKlp6akoZyWj4d/d3BpY15bWVlaXWJnbnZ+ho2Um6Cjpqalo5+Zk4yEfHRtZmFdWllZXF9kanF5gYmQl52hpKampKGclpCIgHlxamRfXFpZWl1hZ211fISMk5meoqWmpaOfmpSNhX11bmhiXltaWlxfZGpweICHj5aboKOlpaShnZeRiYJ6cmtlYF1aWltdYWZtdHuDipKYnaGkpaWjn5qUjYZ+d3BpY19cWlpcX2NpcHd+ho2Ump+ipKWkoZ2YkYqDe3RtZ2JeW1pbXWFmbHN6gomQlpygo6Skop+blY6HgHhxamVgXVtbXF9jaG92fYWMk5meoaOko6GdmJKLhH11bmhjX1xbXF1hZWtyeYCIj5Wbn6KkpKKfm5aPiIF5cmxmYV5cW1xfY2hudXyDi5GXnKCjo6OhnZmTjIV+dnBpZGBdXFxeYWVrcXh/ho2UmZ6ho6Oin5uWkImCe3RtZ2JfXVxdX2NnbXR7gomQlpufoqOioZ2Zk42Gf3hxa2VhXl1cXmFlanB3foWMkpidoKKiop+bl5GKg3x1bmlkYF5dXV9iZ21zeoGIj5WanqGioqCdmZSOh4B5cmxnYl9dXV5hZWlvdn2Ei5GXm5+hoqGfnJeRi4R9dnBqZWFfXV5fYmdscnmAh42TmZ2goaGgnZqVj4iBenRtaGNgXl5fYWRpb3V8g4mQlpqeoKGhn5yXkoyFfnhxa2ZiX15eYGJma3F4f4WMkpecn6ChoJ2alY+Jgnt1b2llYV9eX2FkaW50e4KIj5SZnZ+goJ+cmJONhn95cmxnY2BfX2BiZmtxd36Ei5GWm56goJ+dmpWQioN9dnBqZmJgX19hZGhtc3qAh42TmJyeoKCenJiTjYeBenRuaWRhYF9gY2ZrcHZ9g4qQlZmdn6CfnZqWkYuEfndxbGdjYWBgYWRobXN5f4aMkpebnZ+fnpyYk46Ignt1b2pmYmBgYWNmam91fIKIjpSYnJ6fn52alpGLhX94cm1oZGJgYGJkaGxyeH6Fi5GVmpyen56cmJSPiYN8dnBrZ2NhYWFjZmpvdXuBh42Tl5udnp6dmpaSjIaAenRuaWVjYWFiZGhscXd9hIqPlJibnZ6dm5iUj4qEfXdxbGhkYmFiY2ZqbnR6gIaMkZaanJ2enJqWko2HgXt1b2pnZGJiYmRobHF2fIKIjpOXmp2dnZuYlJCKhH54c21pZWNiYmNmaW5zeX+Fi5CVmJudnZyal5KNiIJ8dnBsaGVjYmNlZ2twdnuBh42SlpmcnZybmJWQi4V/eXRvamdkY2NkZmluc3h+hIqPlJeanJycmpeTjomDfXdybWlmZGNjZWdrcHV7gIaMkZWYm5ycm5iVkYyGgHp1cGtoZWNjZGZpbXJ3fYOJjpKWmZucm5qXk46JhH54c25qZ2RjZGVna290eoCAgICAgYGBgYGBgIB/fn19fHx8fHx9fn+AgoOEhYaGhoWEgoB+fHp5eHd3d3h6fH6Bg4aIiouLiomHhYJ+e3h1c3JycnR2eXyAhIiLjo+Qj46LiIR/e3ZzcG5tbW9ydXp/hImOkZSVlJOQjIaBe3VwbGloaGptcXd9hIqQlJiampiVkIqDfHVvaWVjY2RobXN7goqRl5uen52alI6GfnVuZ2JfXl9jaG93gImSmZ+io6KfmZKJgHZtZV9bWVpdY2t0foiSmqGmqKikn5eNg3huZF1XVVVYXWZveoaRm6Opra2qpJySh3pvZFtUUFBSWGBrdoOQm6WssbKwqqKXi35wZFpSTUtNUlplcoCNmqavtLa1sKidkIFzZVlQSUZHTFRfbXyLmaawt7u6tq6jlYZ2Z1lORkJCRk5ZZ3eHl6Wxur/AvLSpm4t6aVpNRD49QUhTYnKDlKOwusDCv7itn5B/bl5QRj89P0ZQXm1+j5+tuL/CwLqwo5SDcmJUSUE+P0RNWml6i5uptb3Bwbyzp5iId2ZYTEM+PkJLVmV1hpalsrvAwb22qpyMe2tcT0VAPkFIU2FxgZKhr7m/wb64rqCRgG9gUkhBPkBGUF1sfY2dq7a9wL+6saSVhXRkVkpDPz9ETVloeImZp7O7wMC8s6iZiXhoWU1FQD9DS1ZkdISVpLC5v8C9tqudjX1sXVBHQT9CSFNgb4CQoK23vcC+uK6hkoFxYVRJQj9BRlBca3uMnKm0vL+/urGlloZ1ZldMREBARU1ZZ3eHl6ayur+/u7Oomop6altPRkFAQ0tVY3KDk6KuuL2/vLarno9+bl9SSEJAQkhSX25+j56rtby/vbiuopODc2NWS0RAQUdPXGp6ipqos7q+vrmxpZeHd2dZTkZBQUVNWGZ2hpaksLi9vruzqJuMe2xdUUhCQURLVWJxgZGgrba8vry1rJ+QgHBhVEpEQUNJUl5tfY2cqbS7vr23rqKUhHRlV01FQkJHT1tpeYmYprG5vb25saaYiXlpW09HQkJFTVhldISUoq63vL26s6mcjX1tX1JJREJES1VhcICQnqu1u727tayfkYFxY1ZMRUJESVJebHyLmqiyub28t66jlYV2Z1lOR0NDR09aaHeHlqSvt7y8uLGmmYp6a11RSURDRk1XZHODkqCstbu8urOpnI5+b2BUS0VDRUtUYW9/jp2ps7m8urWsoJKDc2RXTUZDRElSXWt6ipmmsbi7u7evo5aHd2hbUEhEREhPWmd2hpWirra7u7ixp5qLe2xeU0pFREZNV2RygZGfq7S5u7mzqZ2PgHBiVkxGREZLVGBufY2bqLK4u7q1rKGThHVmWU9IREVJUl1qeYiXpK+2urq2r6SXiHlqXFFKRUVIT1pmdYSToay0ubq3saeajH1uYFRMRkVHTVdjcYCPnamyuLq4s6qekIFyZFdOSEVGS1RgbXyLmaawt7q5tKyhlIV2aFtQSUZGSlJcaXiHlaOttbm5tq+kl4l6a15TS0ZGSU9ZZnSDkp+qs7i5t7Gnm41+b2JWTUhGSE1WYnB/jpunsbe5uLKqnpGCc2VZT0lGR0xUX2x7ipikrrW5uLSsopWGd2lcUktHR0pSXGl3hpShrLS4uLWupZiKe21gVUxIR0lPWWVzgpCdqbG3uLawp5yOf3FjWE9JR0hOVmJvfoyapq+1uLeyqp+Sg3VnW1FKR0hMVF9reoiWo620uLe0rKKVh3lrXlRMSEdLUlxodoSSn6qyt7i1rqWZi31vYVZOSUdKUFlkcoCPnKewtbe2sKicj4FyZVlQSkhJTlZhbnyLmKSutLe2sqqfk4V2aVxTTEhJTVRea3iHlaGrsra3s6yilol6bGBVTUlIS1JbZ3WDkZ6osbW3tK6lmox+cGNYT0pISlBZZHF/jZqmrrS2tbConZCCdGdbUkxJSk5WYW17iZejrLO2tbGqoJOGeGpeVE1JSU1UXmp3hZOfqrG1trOso5eKfG5hV09KSUxSW2Z0go+cp6+0trSupZqNf3JlWlFLSUtQWGNwfoyZpK2ztbSwqJ2Rg3VoXFNNSktPVmBseoiVoauxtbWxqqCUh3lsYFZPS0pNVF1pdoSSnqiwtLWyrKOYi31vY1hQTEpNUltmc4COm6Wus7WzrqWbjoFzZltSTUtMUVhjb32Kl6KrsbSzr6iekoR3al5VTktLT1ZgbHmGlJ+psLS0sKqglYh6bWFXUExLTlRdaHWDkJymrrO0sayjmIt+cWRaUk1LTVJbZXJ/jJmkrLK0sq2mm4+CdGhdVE5MTVFYYm57iZahqrCzs6+onpKFeGtgVlBMTFBWYGt4hZKeqK+ys7CqoZaJfG9jWVFNTE9UXWh0go+bpa2xs7Gro5mMf3JmW1NOTE5TW2VxfouXoquws7GtppyQg3ZpXlVPTU1RWGJueoiUn6ivsrKuqJ6ThnltYVhRTU1QVl9qd4SRnKatsbKvqqGWin1wZFpTTk1PVV1nc4CNmaOrsLKwq6OZjYBzZ11VT01PU1tkcH2KlqGpr7GxraackIR3a2BXUU5OUlhibXmGk56nrbGxrqiflId7bmNZUk9OUVdfanaDj5ukrLCxr6mhl4t+cWZcVFBOUFVdZ3N/jJiiqq+xr6ujmo6BdWleVlFOT1NbZG98iJWfqK6wsKylnJGFeGxhWFJPT1JZYWx4hZGcpaywsK2nn5SIfG9kW1RQT1FXX2l1go6Zo6qvsK6poZeMf3NnXVZRT1FVXWZyfouWoKiusK+qo5qPg3ZqYFhSUFBUW2Rve4eTnqasr6+spZ2ShnluY1pUUFBTWWFsd4SQm6Srrq+tp5+ViX1xZlxVUVBSV19pdICNmKGpra+tqaGYjIB0aV9XUlBRVl1mcX2JlZ+nrK+uqqOaj4R3bGFZU1FRVFtjbnqGkpylq66uq6Wdkod7b2RbVVFRU1lha3eDj5miqa2urKeflYp+cmdeV1JRU1dfaHN/i5agp6yuraihmI2BdWpgWVNRUlZdZnB8iJOdpauuraqjm5CEeW1jW1VSUlVbY215hZCbo6qtraulnZOIfHBmXVZTUlRZYWt2go2Yoaisraunn5aLf3NpX1hUUlNYX2hzfoqVn6arrayooZiOgndrYlpVUlNWXWVwe4eSnKSqrKypo5uRhXpuZFxWU1NVW2NteISPmaKorKyqpZ2TiH1yZ15YVFNVWWFqdYGMl6Cmq6yrpp+Wi4B1amFZVVNUWF9ocn2JlJ2lqqyrp6GZjoN4bWNbVlNUV11lb3qGkZujqKurqKObkYZ7cGZdV1RUVltjbHeDjpigp6urqaSdlIl+c2hgWVVUVVphanSAi5WepaqrqqafloyBdmtiW1ZUVVlfZ3F8iJKco6irqqehmY+EeW5lXVdVVVhdZW95hY+Zoaeqqqijm5KHfHFnX1lVVVdcY2x2goyXn6WpqqmknZSKf3RqYVpWVVZaYWp0f4mUnaSoqqmln5eNgndtY1xXVVZZX2dxfIeRmqKnqqmmoZmPhXpvZl5ZVlVYXWVueYSOmKCmqaqnopuSiH1yaWBaVlZXXGNsdoGLlZ6kqKmopJ2Vi4B1a2NcV1ZXW2Fpc36Ikpuip6mopZ+XjYN4bmVeWVZXWl9ncHuFkJmgpqmppqGZkIZ7cWdgWldWWV5lbniDjZaepKipp6Kbkol+dGpiW1hWWFxja3WAipSco6eop6OdlYuBdmxkXVlXWFthaXJ9h5GaoaaoqKSfl46EeW9mX1pXV1pfZ3B6hI6Yn6SnqKWgmZCGfHJpYVtYV1leZW13goyVnaOnqKaim5OJf3VrY11ZWFldY2t1f4mTm6Gmp6ajnZWMgnduZV5aWFhcYWlyfIaQmaCkp6ekn5eOhHpwaGBbWFhbYGdveYONlp6jpqeloJmRh31zamJdWVhaXmVtd4GLlJyipaeloZuTioB2bGReWllaXWNrdH6IkZqgpKamop2VjIN5b2dgW1lZXGFpcXuFj5eeo6amo56Xj4V7cmliXFpZW2Bnb3iCjJWcoqWmpKCZkYh+dGtkXlpZW19lbXaAiZOaoKSmpKGbk4qBd25mX1taWl5ja3N9h5CYn6OlpaKdlY2DenBoYVxaWl1iaXF6hI6WnaKlpaOel4+GfHNqY15bWlxgZ294gYuUm6GkpaOfmZGIf3VtZV9cWlxfZW11f4iRmZ+jpaSgm5OLgXhvZ2FdW1teY2pzfIaPl52ipKShnJWNhHtxaWJeW1tdYmlxeoOMlZyho6SinpePh310a2RfXFtdYWdud4GKkpqfo6Sin5mSiYB2bmZgXVtcYGVsdX6HkJieoqOjoJuUi4J5cGhiXlxcX2Rqc3yFjpacoaOjoZyWjoV7c2pkX1xcXmJpcHmCi5Oan6KjoZ2XkId+dW1mYF1cXmFnbneAiZGYnqKjop6ZkomAd29oYl5cXWBlbHR9ho+WnKGiop+alIyDenFqY19dXV9kanJ7hI2Um5+ioqCclo6FfHRsZWBdXV9jaXB5gYqSmZ6hoqCdl5CIf3ZuZ2JeXV5iZ252f4iQl52goqGemZKKgXhwaWNfXV5hZmx0fYWOlZufoaGfmpSMhHtya2VgXl5gZGpyeoOLk5qeoaGfm5WOhn11bWZhX15fY2lweIGJkZidoKGgnJeQiIB3b2hjX15fYmdudn6Hj5abn6GgnZiSioJ5cWpkYF9fYWZsdHyEjZSanqCgnpqUjIR8c2xmYV9fYWVqcnqCipKYnaCgn5uVjoZ+dm5oY2BfYGRpcHeAiJCXnJ+gn5yXkImAeHBpZGFfYGNobnV+ho6Vmp6gn52YkouDenJrZmJgYGJmbHN7hIyTmZ2fn52ZlI2FfXVtZ2NgYGFla3F5gYmRl5yen56alY+Hf3dvaWRhYGFkaXB3f4ePlZqen56bl5CJgXlxa2ViYGFjaG51fYWNk5mdn56cmJKLg3tzbGdjYWFjZ2xze4OLkpecnp6dmZSNhX12bmhkYWFiZmtxeYGIkJaanZ6dmpWPh394cGplYmFiZWlvd36GjpSZnJ6dm5aQiYJ6cmxnY2FiZGhudXyEjJKYnJ2dm5eSi4R8dG5oZGJiY2dsc3qCipCWmp2dnJiTjYZ+dnBqZWJiY2ZrcXiAh4+VmZydnJmVj4iAeXFrZmNiY2Vqb3Z+hY2TmJudnJqWkIqCe3NtaGRiY2VobnR8g4uRlpqcnJuXkouEfXVvaWVjY2RnbHN6gYmPlZmcnJuYk42Gf3dxa2ZkY2Rna3F4f4eNk5ibnJuZlI+IgXlybGhkY2Rmam92fYWMkpeanJyZlpCKg3t0bmllY2NlaW50e4OKkJWZm5yal5KMhX12cGpmZGQ=";window.VT_EMBEDDED=JSON.parse("{\"stories\": [{\"id\": \"s-dem-dai\", \"title\": \"\u0110\u00eam D\u00e0i \u1ede Ph\u1ed1 C\u1ed5\", \"author\": \"Minh Anh\", \"genre\": \"Trinh th\u00e1m\", \"description\": \"M\u1ed9t v\u1ee5 \u00e1n b\u00ed \u1ea9n gi\u1eefa l\u00f2ng ph\u1ed1 c\u1ed5, n\u01a1i m\u1ed7i con ng\u00f5 \u0111\u1ec1u gi\u1ea5u m\u1ed9t c\u00e2u chuy\u1ec7n. (Truy\u1ec7n m\u1eabu, x\u00f3a trong trang Admin)\", \"chapters\": [{\"title\": \"M\u1edf \u0111\u1ea7u\", \"src\": \"__TONE__\"}, {\"title\": \"V\u1ee5 \u00e1n \u0111\u1ea7u ti\u00ean\", \"src\": \"__TONE__\"}, {\"title\": \"Ch\u01b0\u01a1ng 3 (ch\u01b0a c\u00f3 audio)\", \"src\": \"\"}]}, {\"id\": \"s-trong-sinh\", \"title\": \"Tr\u1ecdng Sinh L\u00e0m L\u1ea1i\", \"author\": \"H\u1ea1 Vy\", \"genre\": \"Tr\u1ecdng sinh\", \"description\": \"T\u1ec9nh l\u1ea1i \u1edf tu\u1ed5i m\u01b0\u1eddi t\u00e1m, c\u00f4 quy\u1ebft \u0111\u1ecbnh vi\u1ebft l\u1ea1i cu\u1ed9c \u0111\u1eddi m\u00ecnh. (Truy\u1ec7n m\u1eabu)\", \"chapters\": [{\"title\": \"T\u1ec9nh l\u1ea1i\", \"src\": \"__TONE__\"}]}, {\"id\": \"s-kiem-dao\", \"title\": \"Ki\u1ebfm \u0110\u1ea1o V\u00f4 Song\", \"author\": \"L\u00e3ng Kh\u00e1ch\", \"genre\": \"Ti\u00ean hi\u1ec7p\", \"description\": \"M\u1ed9t thi\u1ebfu ni\u00ean, m\u1ed9t thanh ki\u1ebfm g\u1ec9 v\u00e0 con \u0111\u01b0\u1eddng l\u00ean \u0111\u1ec9nh v\u00f5 \u0111\u1ea1o. (Truy\u1ec7n m\u1eabu)\", \"chapters\": []}], \"music\": [{\"title\": \"Giai \u0111i\u1ec7u th\u1eed 1\", \"artist\": \"VTizen\", \"src\": \"__TONE__\"}, {\"title\": \"Giai \u0111i\u1ec7u th\u1eed 2\", \"artist\": \"VTizen\", \"src\": \"__TONE__\"}], \"posts\": [{\"id\": \"p1\", \"title\": \"Ch\u00e0o m\u1eebng \u0111\u1ebfn v\u1edbi VTizen Audio\", \"body\": \"Th\u01b0 vi\u1ec7n truy\u1ec7n audio \u0111ang \u0111\u01b0\u1ee3c c\u1eadp nh\u1eadt d\u1ea7n. H\u00e3y t\u1ea1o t\u00e0i kho\u1ea3n \u0111\u1ec3 l\u01b0u truy\u1ec7n y\u00eau th\u00edch v\u00e0 l\u1ecbch s\u1eed nghe.\", \"date\": 1797434610253}, {\"id\": \"p2\", \"title\": \"\u0110\u00e3 c\u00f3 nh\u1ea1c n\u1ec1n\", \"body\": \"B\u1ea5m n\u00fat \u266a \u1edf g\u00f3c ph\u1ea3i m\u00e0n h\u00ecnh \u0111\u1ec3 b\u1eadt nh\u1ea1c n\u1ec1n khi nghe truy\u1ec7n.\", \"date\": 1797607410253}]}".split("__TONE__").join(__T));</script><script>// Lớp dữ liệu dùng chung: nội dung công khai lấy từ Supabase.
+window.VTData = {
+  KEY: "vt-admin-draft",
+  async published() {
+    const sb = window.vtSupabase;
+    if (sb) {
+      const { data, error } = await sb.rpc("vt_public_site_content");
+      if (!error && data && typeof data === "object") return data;
+      if (error) console.warn("VTizen public content:", error.message);
+    }
+    return window.VT_EMBEDDED || { stories: [], music: [], posts: [] };
+  },
+  draft() { try { return JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { return null; } }
+};</script><script>const $ = id => document.getElementById(id);
+
+const stories = [];
+const favorites = new Set();
+const history = [];
+const comments = {};
+let currentStory = null;
+let currentChapter = 0;
+let selectedGenre = "all";
+let activePage = "home";
+
+const audio = $("audioElement");
+
+function getSaved(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (error) { console.warn("VTizen: không lưu được dữ liệu trên thiết bị:", error); }
+}
+
+function applySettings() {
+  const theme = getSaved("vt-theme", "dark");
+  document.body.classList.toggle("light", theme === "light");
+
+  const size = getSaved("vt-font", 16);
+  document.documentElement.style.setProperty("--reader-size", size + "px");
+
+  document.body.classList.toggle("reduce-motion", getSaved("vt-motion", false));
+}
+applySettings();
+
+function empty(label) {
+  return `<div class="empty">${label}</div>`;
+}
+
+function storyCard(story) {
+  return `
+    <article class="story-card" data-story="${story.id}">
+      <div class="cover">${story.cover ? `<img src="${escapeHTML(story.cover)}" alt="Ảnh bìa ${escapeHTML(story.title)}" loading="lazy">` : "♫"}</div>
+      <div class="card-info">
+        <h3>${escapeHTML(story.title)}</h3>
+        <p>${escapeHTML(story.author || "Chưa cập nhật tác giả")}</p>
+      </div>
+    </article>`;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function renderHome() {
+  $("homeStories").innerHTML = stories.length
+    ? stories.map(storyCard).join("")
+    : empty("Thư viện hiện chưa có truyện.<br>Vui lòng chờ Admin cập nhật.");
+}
+
+function navigate(page) {
+  activePage = page;
+  const main = $("main");
+  main.innerHTML = "";
+
+  if (page === "home") {
+    main.innerHTML = `
+      <section class="hero">
+        <p class="eyebrow">VTIZEN AUDIO</p>
+        <h1>Thế giới truyện<br><span>qua từng thanh âm.</span></h1>
+        <p>Khám phá câu chuyện của riêng bạn.</p>
+        <button class="gold-btn" data-page="search">Khám phá thư viện</button>
+      </section>
+      <section class="section">
+        <div class="section-head"><h2>Khám phá</h2><button class="text-btn" data-page="search">Xem tất cả →</button></div>
+        <div id="homeStories" class="story-grid"></div>
+      </section>
+      <section class="section">
+        <h2>Thư viện của bạn</h2>
+        <div class="quick-grid">
+          <button data-page="favorite">♡<span>Yêu thích</span></button>
+          <button data-page="history">◷<span>Lịch sử đọc</span></button>
+          <button data-page="settings">⚙<span>Cài đặt</span></button>
+        </div>
+      </section>`;
+    renderHome();
+  }
+
+  if (page === "search" || page === "hot" || page === "new") {
+    main.innerHTML = $("searchTemplate").innerHTML;
+    if (page === "hot") $("searchInput").placeholder = "Tìm truyện hot...";
+    if (page === "new") $("searchInput").placeholder = "Tìm truyện mới...";
+    renderSearch();
+  }
+
+  if (page === "favorite" || page === "history") {
+    main.innerHTML = `
+      <section class="page">
+        <button class="back-btn" data-page="home">← Trang chủ</button>
+        <p class="eyebrow">YOUR LIBRARY</p>
+        <h1>${page === "favorite" ? "Truyện yêu thích" : "Lịch sử đọc"}</h1>
+        <div id="personalStories" class="story-grid"></div>
+      </section>`;
+    const ids = page === "favorite"
+      ? [...favorites]
+      : [...history].reverse();
+    const list = stories.filter(s => ids.includes(s.id));
+    $("personalStories").innerHTML = list.length
+      ? list.map(storyCard).join("")
+      : empty("Chưa có dữ liệu.");
+  }
+
+  if (page === "settings") {
+    main.innerHTML = $("settingsTemplate").innerHTML;
+  }
+
+  if (page === "about") {
+    main.innerHTML = `
+      <section class="page">
+        <button class="back-btn" data-page="home">← Trang chủ</button>
+        <p class="eyebrow">ABOUT US</p><h1>VTizen Audio</h1>
+        <p class="story-description">Không gian khám phá và thưởng thức truyện bằng âm thanh.</p>
+      </section>`;
+  }
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderSearch() {
+  const input = $("searchInput");
+  const results = $("searchResults");
+  if (!input || !results) return;
+
+  const q = input.value.trim().toLowerCase();
+  let list = stories.filter(s => {
+    const matchText = [s.title,s.author,s.genre].join(" ").toLowerCase().includes(q);
+    const matchGenre = selectedGenre === "all" || s.genre === selectedGenre;
+    return matchText && matchGenre;
+  });
+
+  const sort = $("sortSelect").value;
+  if (sort === "new") list.reverse();
+  if (sort === "favorite") list.sort((a,b) =>
+    (favorites.has(b.id) ? 1 : 0) - (favorites.has(a.id) ? 1 : 0)
+  );
+
+  results.innerHTML = list.length
+    ? list.map(storyCard).join("")
+    : empty("Không tìm thấy truyện phù hợp.");
+}
+
+function openStory(id) {
+  const story = stories.find(s => s.id === id);
+  if (!story) return;
+  currentStory = story;
+  currentChapter = 0;
+  history.push(id);
+  save("vt-history", history);
+  navigate("detail");
+  $("main").innerHTML = $("detailTemplate").innerHTML;
+
+  $("storyInfo").innerHTML = `
+    <div class="story-cover-large">♫</div>
+    <p class="eyebrow">${escapeHTML(story.genre || "TRUYỆN")}</p>
+    <h1>${escapeHTML(story.title)}</h1>
+    <p>Tác giả: ${escapeHTML(story.author || "Chưa cập nhật")}</p>
+    <p class="story-description">${escapeHTML(story.description || "Chưa có mô tả.")}</p>
+    <button class="gold-btn" id="favoriteBtn">
+      ${favorites.has(id) ? "♥ Đã yêu thích" : "♡ Yêu thích"}
+    </button>`;
+
+  $("favoriteBtn").onclick = () => {
+    if (favorites.has(id)) favorites.delete(id);
+    else favorites.add(id);
+    save("vt-favorites", [...favorites]);
+    $("favoriteBtn").textContent = favorites.has(id)
+      ? "♥ Đã yêu thích" : "♡ Yêu thích";
+  };
+
+  renderChapters();
+  renderComments();
+  setupPlayer();
+}
+
+function renderChapters() {
+  const chapters = currentStory.chapters || [];
+  $("chapterList").innerHTML = chapters.length
+    ? chapters.map((c,i) => `
+      <button class="chapter ${i===currentChapter?"active":""}" data-chapter="${i}">
+        Chương ${i+1}: ${escapeHTML(c.title || "Chưa đặt tên")}
+        ${c.src ? "" : " · Chưa có Audio"}
+      </button>`).join("")
+    : empty("Truyện chưa có chương Audio.");
+
+  $("audioTitle").textContent = chapters[currentChapter]?.title || "Chưa có chương";
+  $("audioStatus").textContent = chapters[currentChapter]?.src
+    ? "Sẵn sàng phát" : "Chưa có file âm thanh";
+}
+
+function setupPlayer() {
+  const chapters = currentStory.chapters || [];
+  const chapter = chapters[currentChapter];
+
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+
+  $("playAudio").textContent = "▶";
+  $("progress").value = 0;
+  $("currentTime").textContent = "00:00";
+  $("duration").textContent = "00:00";
+
+  if (chapter?.src) {
+    audio.src = chapter.src;
+    audio.load();
+    $("audioStatus").textContent = "Sẵn sàng phát";
+  }
+}
+
+function playChapter(index) {
+  const chapters = currentStory?.chapters || [];
+  if (index < 0 || index >= chapters.length) return;
+  currentChapter = index;
+  renderChapters();
+  setupPlayer();
+  const chapter = chapters[index];
+  if (chapter?.src) {
+    audio.play().then(() => {
+      $("playAudio").textContent = "Ⅱ";
+    }).catch(() => {
+      $("audioStatus").textContent = "Không thể phát Audio";
+    });
+  }
+}
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "00:00";
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+}
+
+function renderComments() {
+  const list = comments[currentStory.id] || [];
+  $("commentList").innerHTML = list.length
+    ? list.map(c => `<div class="comment"><strong>Người dùng</strong><p>${escapeHTML(c)}</p></div>`).join("")
+    : empty("Chưa có bình luận.");
+}
+
+function showSetting(key) {
+  const area = $("settingDetail");
+  const templates = {
+    appearance: `
+      <h2>Giao diện</h2><p>Chọn một trong hai giao diện cố định.</p>
+      <button data-theme="dark">Tối</button>
+      <button data-theme="light">Sáng</button>`,
+    reading: `
+      <h2>Trải nghiệm đọc</h2>
+      <label>Cỡ chữ: <span id="fontValue">${getSaved("vt-font",16)}px</span>
+      <input id="fontRange" type="range" min="13" max="25" value="${getSaved("vt-font",16)}"></label>
+      <p>Điều chỉnh cỡ chữ nội dung đọc truyện.</p>`,
+    audio: `
+      <h2>Audio</h2>
+      <p>Thiết lập mặc định cho trình phát Audio trong từng truyện.</p>
+      <label>Âm lượng mặc định
+        <input id="defaultVolume" type="range" min="0" max="100" value="${getSaved("vt-volume",70)}">
+      </label>
+      <label>Tốc độ mặc định
+        <select id="defaultSpeed">
+          <option value="0.75">0.75x</option><option value="1">1x</option>
+          <option value="1.25">1.25x</option><option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
+      </label>
+      <label><input id="autoPlayNext" type="checkbox" ${getSaved("vt-autonext",true)?"checked":""}> Tự chuyển chương</label>`,
+    accessibility: `
+      <h2>Trợ năng</h2>
+      <label><input id="motionToggle" type="checkbox" ${getSaved("vt-motion",false)?"checked":""}> Giảm hiệu ứng chuyển động</label>
+      <p>Giảm hoạt ảnh và chuyển động trên giao diện.</p>`,
+    data: `
+      <h2>Lịch sử và dữ liệu</h2>
+      <p>Quản lý dữ liệu lưu trên thiết bị.</p>
+      <button id="clearHistory">Xóa lịch sử đọc</button>
+      <button id="clearFavorites">Xóa yêu thích</button>`,
+    about: `
+      <h2>Thông tin ứng dụng</h2>
+      <p>VTizen Audio</p><p>Phiên bản giao diện: 1.0</p>
+      <p>Nền tảng nghe và khám phá truyện Audio.</p>`
+  };
+  area.innerHTML = `<div class="setting-detail">${templates[key] || ""}</div>`;
+  area.scrollIntoView({behavior:"smooth",block:"nearest"});
+
+  area.querySelectorAll("[data-theme]").forEach(btn => {
+    btn.classList.toggle("selected", getSaved("vt-theme","dark") === btn.dataset.theme);
+    btn.onclick = () => {
+      save("vt-theme",btn.dataset.theme);
+      applySettings();
+      showSetting(key);
+    };
+  });
+
+  const font = $("fontRange");
+  if (font) font.oninput = () => {
+    save("vt-font",Number(font.value));
+    $("fontValue").textContent = font.value + "px";
+    applySettings();
+  };
+
+  const volume = $("defaultVolume");
+  if (volume) volume.oninput = () => save("vt-volume",Number(volume.value));
+
+  const speed = $("defaultSpeed");
+  if (speed) speed.value = String(getSaved("vt-speed",1));
+  if (speed) speed.onchange = () => save("vt-speed",Number(speed.value));
+
+  const auto = $("autoPlayNext");
+  if (auto) auto.onchange = () => save("vt-autonext",auto.checked);
+
+  const motion = $("motionToggle");
+  if (motion) motion.onchange = () => {
+    save("vt-motion",motion.checked);
+    applySettings();
+  };
+
+  if ($("clearHistory")) $("clearHistory").onclick = () => {
+    history.length = 0;
+    save("vt-history",[]);
+    alert("Đã xóa lịch sử trên thiết bị.");
+  };
+
+  if ($("clearFavorites")) $("clearFavorites").onclick = () => {
+    favorites.clear();
+    save("vt-favorites",[]);
+    alert("Đã xóa danh sách yêu thích.");
+  };
+}
+
+$("menuBtn").onclick = () => {
+  $("drawer").classList.add("open");
+  $("shade").classList.add("show");
+};
+function closeDrawer() {
+  $("drawer").classList.remove("open");
+  $("shade").classList.remove("show");
+}
+$("closeMenu").onclick = closeDrawer;
+$("shade").onclick = closeDrawer;
+
+$("searchBtn").onclick = () => navigate("search");
+
+document.addEventListener("click", event => {
+  const pageButton = event.target.closest("[data-page]");
+  if (pageButton) {
+    closeDrawer();
+    navigate(pageButton.dataset.page);
+    return;
+  }
+
+  const story = event.target.closest("[data-story]");
+  if (story) {
+    openStory(story.dataset.story);
+    return;
+  }
+
+  const setting = event.target.closest("[data-setting]");
+  if (setting) {
+    showSetting(setting.dataset.setting);
+    return;
+  }
+
+  const chapter = event.target.closest("[data-chapter]");
+  if (chapter) playChapter(Number(chapter.dataset.chapter));
+
+  const genre = event.target.closest("[data-genre]");
+  if (genre) {
+    selectedGenre = genre.dataset.genre;
+    document.querySelectorAll("[data-genre]").forEach(b =>
+      b.classList.toggle("active",b===genre)
+    );
+    renderSearch();
+  }
+});
+
+document.addEventListener("input", event => {
+  if (event.target.id === "searchInput") renderSearch();
+});
+
+document.addEventListener("change", event => {
+  if (event.target.id === "sortSelect") renderSearch();
+});
+
+document.addEventListener("click", event => {
+  if (event.target.id === "sendComment") {
+    const text = $("commentInput").value.trim();
+    if (!text || !currentStory) return;
+    comments[currentStory.id] ||= [];
+    comments[currentStory.id].push(text);
+    save("vt-comments",comments);
+    $("commentInput").value = "";
+    renderComments();
+  }
+});
+
+/* ===== PLAYER (đã sửa: dùng bắt sự kiện chung vì nút nằm trong <template>) ===== */
+document.addEventListener("click", e => {
+  const b = e.target.closest("#playAudio,#prevChapter,#nextChapter");
+  if (!b) return;
+  if (b.id === "prevChapter") return playChapter(currentChapter - 1);
+  if (b.id === "nextChapter") return playChapter(currentChapter + 1);
+  if (!audio.src) return;
+  if (audio.paused) audio.play().then(() => b.textContent = "Ⅱ");
+  else { audio.pause(); b.textContent = "▶"; }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "speedSelect") audio.playbackRate = Number(e.target.value);
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "audioVolume") audio.volume = Number(e.target.value) / 100;
+  if (e.target.id === "progress" && audio.duration)
+    audio.currentTime = Number(e.target.value) / 100 * audio.duration;
+});
+audio.volume = getSaved("vt-volume",70)/100;
+
+audio.ontimeupdate = () => {
+  if (!audio.duration || !$("progress")) return;
+  $("progress").value = audio.currentTime / audio.duration * 100;
+  $("currentTime").textContent = formatTime(audio.currentTime);
+  $("duration").textContent = formatTime(audio.duration);
+};
+audio.onloadedmetadata = () => {
+  if ($("duration")) $("duration").textContent = formatTime(audio.duration);
+};
+audio.onended = () => {
+  if ($("playAudio")) $("playAudio").textContent = "▶";
+  if ($("autoNext")?.checked) playChapter(currentChapter+1);
+};
+
+document.addEventListener("change", event => {
+  if (event.target.id === "autoNext") save("vt-autonext",event.target.checked);
+});
+
+const savedFavorites = getSaved("vt-favorites",[]);
+savedFavorites.forEach(id => favorites.add(id));
+getSaved("vt-history",[]).forEach(id => history.push(id));
+Object.assign(comments,getSaved("vt-comments",{}));
+
+navigate("home");
+
+/* ===== TÀI KHOẢN VTIZEN — SUPABASE AUTH ===== */
+const USER_KEYS = ["vt-favorites", "vt-history"];
+let currentUser = null;
+const _getSaved = getSaved, _save = save;
+const ukey = k => (currentUser && USER_KEYS.includes(k)) ? k + ":" + currentUser.id : k;
+getSaved = (k, f) => _getSaved(ukey(k), f);
+save = (k, v) => {
+  _save(ukey(k), v);
+  if (currentUser && USER_KEYS.includes(k) && window.vtSupabase) syncLibrary();
+};
+let libraryTimer = null;
+function syncLibrary() {
+  clearTimeout(libraryTimer);
+  libraryTimer = setTimeout(async () => {
+    if (!currentUser || !window.vtSupabase) return;
+    const payload = { user_id: currentUser.id, favorites: getSaved("vt-favorites", []), history: getSaved("vt-history", []), updated_at: new Date().toISOString() };
+    const { error } = await window.vtSupabase.from("user_library").upsert(payload, { onConflict: "user_id" });
+    if (error) console.warn("Không đồng bộ được thư viện:", error.message);
+  }, 500);
+}
+function loadUserData() {
+  favorites.clear(); history.length = 0;
+  getSaved("vt-favorites", []).forEach(id => favorites.add(id));
+  getSaved("vt-history", []).forEach(id => history.push(id));
+}
+
+document.body.insertAdjacentHTML("beforeend", `<div id="splash"><div class="splash-logo">VTIZEN <span>AUDIO</span></div><div class="splash-bar"><i></i></div></div><div id="toast"></div><div id="topbar"></div>`);
+$("drawer").querySelector(".drawer-head").insertAdjacentHTML("afterend", `<button class="user-chip" id="userChip" data-page="account"></button>`);
+function toast(msg) { const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2400); }
+function updateChip() {
+  const u=currentUser;
+  $("userChip").innerHTML=u ? `<span class="avatar">${escapeHTML((u.name||u.email||"U")[0].toUpperCase())}</span><div><strong>${escapeHTML(u.name||"Người dùng")}</strong><small>${escapeHTML(u.email||"")}</small></div>` : `<span class="avatar">?</span><div><strong>Đăng nhập / Đăng ký</strong><small>Lưu yêu thích và lịch sử theo tài khoản</small></div>`;
+}
+function authForm(mode) {
+  const reg=mode==="register", f=$("authForm"); f.dataset.mode=mode;
+  f.innerHTML=`${reg?`<input class="field" name="name" placeholder="Tên hiển thị" maxlength="30" autocomplete="nickname">`:""}
+    <input class="field" name="email" type="email" placeholder="Email" autocomplete="email">
+    <input class="field" name="password" type="password" placeholder="Mật khẩu (tối thiểu 8 ký tự)" autocomplete="${reg?"new-password":"current-password"}">
+    ${reg?`<input class="field" name="confirm" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password">`:""}
+    <p class="auth-error" id="authError"></p><button class="gold-btn btn-load" type="submit"><span>${reg?"Tạo tài khoản":"Đăng nhập"}</span></button>`;
+}
+function renderAccount() {
+  activePage="account"; const u=currentUser;
+  if(!u){ $("main").innerHTML=`<section class="page auth"><button class="back-btn" data-page="home">← Trang chủ</button><p class="eyebrow">ACCOUNT</p><h1>Tài khoản</h1><div class="auth-tabs"><button class="filter active" data-auth="login">Đăng nhập</button><button class="filter" data-auth="register">Đăng ký</button></div><form id="authForm" novalidate></form></section>`; authForm("login"); return; }
+  $("main").innerHTML=`<section class="page auth"><button class="back-btn" data-page="home">← Trang chủ</button><p class="eyebrow">ACCOUNT</p><h1>Tài khoản</h1><div class="profile-card"><div class="avatar big">${escapeHTML((u.name||u.email)[0].toUpperCase())}</div><div><h2>${escapeHTML(u.name||"Người dùng")}</h2><p>${escapeHTML(u.email)}</p><small>Tham gia ${new Date(u.created||Date.now()).toLocaleDateString("vi-VN")}</small></div></div><div class="quick-grid"><button data-page="favorite">♡<span>${favorites.size} yêu thích</span></button><button data-page="history">◷<span>${new Set(history).size} đã nghe</span></button><button data-page="settings">⚙<span>Cài đặt</span></button></div><div class="acc-box"><h3>Đổi tên hiển thị</h3><form id="nameForm"><input class="field" name="name" maxlength="30" value="${escapeHTML(u.name||"")}"><button class="gold-btn" type="submit">Lưu tên</button></form></div><div class="acc-box"><h3>Đổi mật khẩu</h3><form id="passForm"><input class="field" name="new" type="password" placeholder="Mật khẩu mới (tối thiểu 8 ký tự)" autocomplete="new-password"><p class="auth-error" id="passError"></p><button class="gold-btn" type="submit">Đổi mật khẩu</button></form></div><div class="acc-box"><button class="gold-btn" id="logoutBtn">Đăng xuất</button><button class="danger-btn" id="deleteAcc">Yêu cầu xóa tài khoản</button></div></section>`;
+}
+async function loadProfile(sessionUser) {
+  const sb=window.vtSupabase; if(!sb||!sessionUser) return null;
+  const {data,error}=await sb.from("profiles").select("display_name,created_at,status").eq("id",sessionUser.id).maybeSingle();
+  if(error) console.warn(error.message);
+  return {id:sessionUser.id,email:sessionUser.email,name:data?.display_name||sessionUser.user_metadata?.display_name||sessionUser.email.split("@")[0],created:data?.created_at||sessionUser.created_at,status:data?.status||"active"};
+}
+async function login(user) {
+  if (user?.status === "suspended") {
+    currentUser = null;
+    if (window.vtSupabase) { try { await window.vtSupabase.auth.signOut(); } catch (_) {} }
+    loadUserData(); updateChip(); renderAccount();
+    toast("Tài khoản đang tạm khóa. Vui lòng liên hệ Admin.");
+    return;
+  }
+  currentUser=user;
+  const sb=window.vtSupabase;
+  if(sb){
+    const {data}=await sb.from("user_library").select("favorites,history").eq("user_id",user.id).maybeSingle();
+    if(data){ _save("vt-favorites:"+user.id,data.favorites||[]); _save("vt-history:"+user.id,data.history||[]); }
+  }
+  loadUserData(); updateChip(); renderAccount(); toast("Xin chào, "+user.name+"!");
+}
+async function logout() { if(window.vtSupabase) await window.vtSupabase.auth.signOut(); currentUser=null; loadUserData(); updateChip(); renderAccount(); toast("Đã đăng xuất."); }
+
+document.addEventListener("submit",async e=>{
+  const id=e.target.id; if(!["authForm","nameForm","passForm"].includes(id)) return; e.preventDefault();
+  if(!window.vtSupabase){ const er=$("authError"); if(er) er.textContent="Website chưa được cấu hình Supabase."; return; }
+  const sb=window.vtSupabase, d=Object.fromEntries(new FormData(e.target));
+  if(id==="authForm"){
+    const err=$("authError"),btn=e.target.querySelector("[type=submit]"),fail=m=>{err.textContent=m;btn.disabled=false;btn.classList.remove("loading");};
+    const reg=e.target.dataset.mode==="register",email=(d.email||"").trim().toLowerCase();
+    if(!/^\S+@\S+\.\S+$/.test(email)) return fail("Email không hợp lệ.");
+    if((d.password||"").length<8) return fail("Mật khẩu tối thiểu 8 ký tự.");
+    if(reg&&!(d.name||"").trim()) return fail("Vui lòng nhập tên hiển thị.");
+    if(reg&&d.password!==d.confirm) return fail("Mật khẩu nhập lại không khớp.");
+    btn.disabled=true;btn.classList.add("loading");
+    const result=reg?await sb.auth.signUp({email,password:d.password,options:{data:{display_name:d.name.trim()}}}):await sb.auth.signInWithPassword({email,password:d.password});
+    if(result.error) return fail(result.error.message.includes("already registered")?"Email này đã được đăng ký.":"Không thể đăng nhập/đăng ký. Hãy kiểm tra email và mật khẩu.");
+    if(reg&&!result.data.session){ err.textContent="Tài khoản đã tạo. Hãy kiểm tra email để xác nhận trước khi đăng nhập.";btn.disabled=false;btn.classList.remove("loading");return; }
+    const u=await loadProfile(result.data.user); await login(u);
+  }
+  if(id==="nameForm"){
+    const n=(d.name||"").trim();if(!n)return;
+    const {error}=await sb.from("profiles").update({display_name:n}).eq("id",currentUser.id);
+    if(error) return toast("Không cập nhật được tên: "+error.message);
+    currentUser.name=n;updateChip();renderAccount();toast("Đã cập nhật tên.");
+  }
+  if(id==="passForm"){
+    if((d.new||"").length<8){$("passError").textContent="Mật khẩu mới tối thiểu 8 ký tự.";return;}
+    const {error}=await sb.auth.updateUser({password:d.new});
+    if(error){$("passError").textContent=error.message;return;} e.target.reset();toast("Đã đổi mật khẩu.");
+  }
+});
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-auth],#logoutBtn,#deleteAcc");if(!t)return;
+  if(t.dataset.auth){document.querySelectorAll("[data-auth]").forEach(b=>b.classList.toggle("active",b===t));authForm(t.dataset.auth);}
+  if(t.id==="logoutBtn") await logout();
+  if(t.id==="deleteAcc"&&currentUser){const {error}=await window.vtSupabase.from("profiles").update({status:"deletion_requested"}).eq("id",currentUser.id);toast(error?"Không gửi được yêu cầu.":"Đã gửi yêu cầu xóa tài khoản cho Admin.");}
+});
+async function restoreAuthSession(){
+  if(!window.vtSupabase){updateChip();return;}
+  const {data:{session}}=await window.vtSupabase.auth.getSession();
+  if(session?.user){const u=await loadProfile(session.user);await login(u);}
+  else {loadUserData();updateChip();}
+}
+restoreAuthSession();
+
+/* ---------- Bình luận: cần đăng nhập, hiện tên + giờ ---------- */
+window.addEventListener("click", async e => {
+  if (e.target.id !== "sendComment") return;
+  e.stopPropagation(); // chặn handler cũ
+  if (!currentUser) { toast("Đăng nhập để bình luận nhé."); navigate("account"); return; }
+  const text = $("commentInput").value.trim();
+  if (!text || !currentStory) return;
+  const { error } = await window.vtSupabase.from("comments").insert({ story_id: String(currentStory.id), user_id: currentUser.id, display_name: currentUser.name, body: text });
+  if (error) { toast("Không gửi được bình luận."); return; }
+  $("commentInput").value = ""; renderComments();
+}, true);
+
+renderComments = async function () {
+  if (!currentStory) return;
+  let list = comments[currentStory.id] || [];
+  if (window.vtSupabase) {
+    const { data, error } = await window.vtSupabase.from("comments").select("display_name,body,created_at").eq("story_id", String(currentStory.id)).order("created_at", { ascending: true });
+    if (!error && data) list = data.map(c => ({ text:c.body, user:c.display_name, time:new Date(c.created_at).getTime() }));
+  }
+  $("commentList").innerHTML = list.length
+    ? list.map(c => {
+        const o = typeof c === "string" ? { text: c, user: "Người dùng" } : c;
+        const when = o.time ? ` <small>· ${new Date(o.time).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}</small>` : "";
+        return `<div class="comment"><strong>${escapeHTML(o.user)}</strong>${when}<p>${escapeHTML(o.text)}</p></div>`;
+      }).join("")
+    : empty("Chưa có bình luận.");
+};
+
+/* ---------- Hiệu ứng load: thanh tiến trình + skeleton ---------- */
+function barStart(ms) {
+  const b = $("topbar");
+  b.style.transition = "none"; b.style.opacity = "1"; b.style.width = "0";
+  void b.offsetWidth;
+  b.style.transition = `width ${ms}ms ease-out`; b.style.width = "90%";
+}
+function barEnd() {
+  const b = $("topbar");
+  b.style.transition = "width .2s, opacity .4s .2s"; b.style.width = "100%"; b.style.opacity = "0";
+}
+const skList = `<section class="page"><div class="sk sk-line"></div><div class="sk sk-title"></div>
+  <div class="story-grid">${'<div class="sk sk-card"></div>'.repeat(6)}</div></section>`;
+const skDetail = `<section class="page"><div class="sk sk-cover"></div><div class="sk sk-title"></div>
+  <div class="sk sk-block"></div><div class="sk sk-block"></div></section>`;
+
+let navToken = 0;
+function runLoading(html, ms, task) {
+  const t = ++navToken;
+  if (_getSaved("vt-motion", false)) { task(); return; } // tôn trọng "Giảm chuyển động"
+  window.scrollTo({ top: 0 });
+  $("main").innerHTML = html; barStart(ms);
+  setTimeout(() => { if (t !== navToken) return; task(); barEnd(); }, ms);
+}
+
+const _navigate = navigate, _openStory = openStory;
+const LIST_PAGES = ["home", "search", "hot", "new", "favorite", "history"];
+
+navigate = function (page) {
+  if (page === "account") { ++navToken; barEnd(); renderAccount(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (LIST_PAGES.includes(page)) return runLoading(skList, 450, () => _navigate(page));
+  ++navToken; barEnd(); _navigate(page);
+};
+openStory = function (id) { runLoading(skDetail, 400, () => _openStory(id)); };
+
+/* ---------- Trạng thái tải audio ---------- */
+function audioState(text, loading) {
+  const s = $("audioStatus"); if (s) s.textContent = text;
+  const p = $("playAudio"); if (p) p.classList.toggle("loading", loading);
+}
+audio.addEventListener("loadstart", () => audioState("Đang tải audio...", true));
+audio.addEventListener("waiting", () => audioState("Đang tải...", true));
+audio.addEventListener("canplay", () => audioState("Sẵn sàng phát", false));
+audio.addEventListener("playing", () => audioState("Đang phát", false));
+audio.addEventListener("error", () => audioState("Không thể tải audio", false));
+
+/* ---------- Khởi động: khôi phục phiên + splash ---------- */
+currentUser = null; /* phiên đăng nhập do Supabase khôi phục ở restoreAuthSession() */
+loadUserData(); updateChip(); _navigate("home");
+
+
+/* ===== NHẠC NỀN ===== */
+// Danh sách nhạc nền do Admin quản lý (data/data.json), không cần sửa ở đây
+const bgTracks = [
+  // { title: "Tên bài hát", artist: "Ca sĩ / Nhạc sĩ", src: "https://link-file-nhac.mp3" },
+];
+
+const bg = new Audio();
+bg.preload = "none";
+let bgIndex = Math.min(getSaved("vt-bg-track", 0), Math.max(bgTracks.length - 1, 0));
+let bgVol = getSaved("vt-bg-vol", 40);
+let bgMode = getSaved("vt-bg-mode", "all"); // all | one | shuffle
+
+document.body.insertAdjacentHTML("beforeend",
+  `<button id="bgBtn" aria-label="Nhạc nền">♪</button><div id="bgPanel"></div>`);
+
+function bgApplyVol() { // tự giảm nhỏ khi đang nghe truyện
+  bg.volume = bgVol / 100 * (audio.src && !audio.paused ? 0.25 : 1);
+}
+function bgRender() {
+  const on = !bg.paused, t = bgTracks[bgIndex];
+  $("bgBtn").classList.toggle("playing", on);
+  const head = `<div class="bg-head"><strong>Nhạc nền</strong><button class="icon-btn" id="bgClose">×</button></div>`;
+  $("bgPanel").innerHTML = !bgTracks.length
+    ? head + `<div class="empty">Chưa có bài nhạc nền.<br>Admin sẽ cập nhật sau.</div>`
+    : head + `
+      <div class="bg-now"><b>${escapeHTML(t.title)}</b><small>${escapeHTML(t.artist || "")}</small></div>
+      <div class="bg-ctrl"><button id="bgPrev">|◀</button><button class="play-btn" id="bgToggle">${on ? "Ⅱ" : "▶"}</button><button id="bgNext">▶|</button></div>
+      <label class="bg-row">Âm lượng <input id="bgVol" type="range" min="0" max="100" value="${bgVol}"></label>
+      <label class="bg-row">Chế độ <select id="bgMode">
+        <option value="all">Lặp danh sách</option><option value="one">Lặp 1 bài</option><option value="shuffle">Ngẫu nhiên</option></select></label>
+      <div class="bg-list">${bgTracks.map((x, i) => `
+        <button class="chapter ${i === bgIndex ? "active" : ""}" data-bg="${i}">${escapeHTML(x.title)}${x.artist ? " · " + escapeHTML(x.artist) : ""}</button>`).join("")}</div>`;
+  if ($("bgMode")) $("bgMode").value = bgMode;
+}
+function bgPlay() {
+  bgApplyVol();
+  return bg.play().then(() => { save("vt-bg-on", true); bgRender(); })
+    .catch(() => { toast("Không phát được bài này."); bgRender(); });
+}
+function bgLoad(i, play) {
+  if (!bgTracks.length) return;
+  bgIndex = (i + bgTracks.length) % bgTracks.length;
+  save("vt-bg-track", bgIndex);
+  bg.src = bgTracks[bgIndex].src;
+  play ? bgPlay() : bgRender();
+}
+function bgPick(dir) {
+  if (bgMode === "shuffle" && bgTracks.length > 1) {
+    let n; do { n = Math.floor(Math.random() * bgTracks.length); } while (n === bgIndex);
+    return n;
+  }
+  return bgIndex + dir;
+}
+function bgToggle() {
+  if (!bgTracks.length) return;
+  if (!bg.src) bg.src = bgTracks[bgIndex].src;
+  if (bg.paused) bgPlay();
+  else { bg.pause(); save("vt-bg-on", false); bgRender(); }
+}
+
+bg.addEventListener("ended", () => {
+  if (bgMode === "one") { bg.currentTime = 0; bgPlay(); } else bgLoad(bgPick(1), true);
+});
+bg.addEventListener("error", () => { if (bg.src) toast("Không tải được bài nhạc nền."); });
+bg.addEventListener("waiting", () => $("bgToggle")?.classList.add("loading"));
+bg.addEventListener("playing", () => $("bgToggle")?.classList.remove("loading"));
+["play", "pause", "ended"].forEach(ev => audio.addEventListener(ev, bgApplyVol));
+
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.closest("#bgBtn")) return $("bgPanel").classList.toggle("open");
+  if (t.closest("#bgClose")) return $("bgPanel").classList.remove("open");
+  if (t.closest("#bgToggle")) return bgToggle();
+  if (t.closest("#bgPrev")) return bgLoad(bgPick(-1), true);
+  if (t.closest("#bgNext")) return bgLoad(bgPick(1), true);
+  const item = t.closest("[data-bg]");
+  if (item) return bgLoad(Number(item.dataset.bg), true);
+  if (!t.closest("#bgPanel")) $("bgPanel").classList.remove("open");
+});
+document.addEventListener("input", e => {
+  if (e.target.id !== "bgVol") return;
+  bgVol = Number(e.target.value); save("vt-bg-vol", bgVol); bgApplyVol();
+});
+document.addEventListener("change", e => {
+  if (e.target.id !== "bgMode") return;
+  bgMode = e.target.value; save("vt-bg-mode", bgMode);
+});
+
+// Trình duyệt chặn tự phát: nếu lần trước đang bật, phát lại ở lần chạm đầu tiên
+function bgInitResume() {
+  if (getSaved("vt-bg-on", false) && bgTracks.length) {
+  const resume = e => {
+    document.removeEventListener("pointerdown", resume);
+    if (!e.target.closest("#bgPanel")) bgToggle();
+  };
+  document.addEventListener("pointerdown", resume);
+} }
+bgApplyVol(); bgRender();
+
+/* ===== DỮ LIỆU TỪ ADMIN (data/data.json) ===== */
+const vtPosts = [];
+const _renderHome = renderHome;
+renderHome = function () {
+  _renderHome();
+  const box = $("homeStories");
+  const visiblePosts = vtPosts.filter(p => p && p.published !== false && String(p.title || "").trim());
+  if (!box || !visiblePosts.length) return;
+  box.closest(".section").insertAdjacentHTML("beforebegin", `
+    <section class="section">
+      <div class="section-head"><div><p class="eyebrow">NEWS</p><h2>Thông báo mới</h2></div></div>
+      <div class="post-list">${visiblePosts.slice().reverse().slice(0, 5).map(p => `
+        <article class="post"><h3>${escapeHTML(p.title)}</h3>
+        <small>${new Date(p.date || Date.now()).toLocaleDateString("vi-VN")}</small>
+        <p>${escapeHTML(p.body || "")}</p></article>`).join("")}</div>
+    </section>`);
+};
+
+const vtReady = (async () => {
+  try {
+    const preview = new URLSearchParams(location.search).has("preview");
+    const d = (preview && VTData.draft()) || await VTData.published();
+    stories.length = 0; stories.push(...(d.stories || []));
+    bgTracks.length = 0; bgTracks.push(...(d.music || []));
+    vtPosts.length = 0; vtPosts.push(...(d.posts || []));
+    bgIndex = Math.min(bgIndex, Math.max(bgTracks.length - 1, 0));
+    bgInitResume(); bgRender();
+    if (preview) document.body.insertAdjacentHTML("afterbegin", `<div class="preview-bar">Đang xem bản nháp của Admin</div>`);
+    if (activePage === "home") _navigate("home");
+  } catch (e) { console.error(e); }
+})();
+Promise.all([vtReady, new Promise(r => setTimeout(r, 1000))]).then(() => {
+  $("splash").classList.add("hide");
+  setTimeout(() => $("splash").remove(), 600);
+});
+</script><script src="./vt-extra.js"></script></body></html>

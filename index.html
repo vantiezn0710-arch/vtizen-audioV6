@@ -905,7 +905,6 @@ function bgRender() {
 function bgPlay() {
   bgApplyVol();
   return bg.play().then(() => { save("vt-bg-on", true); bgRender(); })
-
 // Tự khởi động nhạc nền khi vào website
 function bgInitResume() {
   if (!bgTracks.length || getSaved("vt-bg-on", true) === false) return;

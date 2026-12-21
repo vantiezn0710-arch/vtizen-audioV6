@@ -905,15 +905,39 @@ function bgRender() {
 function bgPlay() {
   bgApplyVol();
   return bg.play().then(() => { save("vt-bg-on", true); bgRender(); })
-    .catch(() => { toast("Không phát được bài này."); bgRender(); });
-}
-function bgLoad(i, play) {
-  if (!bgTracks.length) return;
-  bgIndex = (i + bgTracks.length) % bgTracks.length;
-  save("vt-bg-track", bgIndex);
+
+// Tự khởi động nhạc nền khi vào website
+function bgInitResume() {
+  if (!bgTracks.length || getSaved("vt-bg-on", true) === false) return;
+
   bg.src = bgTracks[bgIndex].src;
-  play ? bgPlay() : bgRender();
+  bgApplyVol();
+
+  const startMusic = () => {
+    if (!bg.paused) return;
+
+    bg.play()
+      .then(() => {
+        save("vt-bg-on", true);
+        bgRender();
+      })
+      .catch(() => {
+        // Trình duyệt chặn autoplay: chờ thao tác đầu tiên
+      });
+  };
+
+  startMusic();
+
+  const unlockMusic = () => {
+    startMusic();
+    document.removeEventListener("pointerdown", unlockMusic);
+    document.removeEventListener("keydown", unlockMusic);
+  };
+
+  document.addEventListener("pointerdown", unlockMusic);
+  document.addEventListener("keydown", unlockMusic);
 }
+
 function bgPick(dir) {
   if (bgMode === "shuffle" && bgTracks.length > 1) {
     let n; do { n = Math.floor(Math.random() * bgTracks.length); } while (n === bgIndex);
